@@ -1,5 +1,14 @@
 <p align="center">
-  <img src="assets/card.svg" alt="SaruTeki — carte de profil" width="100%">
+  <img src="assets/card.svg" alt="SaruTeki — bannière de profil" width="100%">
+</p>
+
+<h2 align="center">SaruTeki</h2>
+
+<p align="center"><em>The Lost Developer — exploring ideas, one project at a time.</em></p>
+
+<p align="center">
+  TypeScript · Python · PowerShell · JavaScript<br>
+  Design systems · Developer tooling · Game interfaces
 </p>
 
 <p align="center">

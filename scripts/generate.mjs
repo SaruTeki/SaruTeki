@@ -14,7 +14,6 @@ import path from "node:path";
 const ROOT = path.resolve(import.meta.dirname, "..");
 const CARD_W = 1200;
 const CARD_H = 1180;
-const PAD = 48;
 
 const SERIF =
   "Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif";
@@ -325,7 +324,7 @@ function renderCard(data, cfg, dots) {
 
   /* --- en-tête : emblème + nom --- */
   const artSize = dotsSize(dots);
-  const emblem = 154;
+  const emblem = 178;
   const artScale = emblem / artSize.width;
   const artWidth = artSize.width * artScale;
   const artHeight = artSize.height * artScale;
@@ -397,7 +396,7 @@ function renderCard(data, cfg, dots) {
             level === 4
               ? `<rect x="${n(x - 1.5)}" y="${n(y - 1.5)}" width="${cell + 3}" height="${cell + 3}" rx="3" fill="${CYAN}" opacity="0.18"/>`
               : "";
-          return `${glow}<rect x="${n(x)}" y="${n(y)}" width="${cell}" height="${cell}" rx="2.5" fill="${heatColors[level]}"><title>${esc(day.date)} : ${day.count}</title></rect>`;
+          return `${glow}<rect x="${n(x)}" y="${n(y)}" width="${cell}" height="${cell}" rx="2.5" fill="${heatColors[level]}"/>`;
         })
         .join(""),
     )
@@ -557,6 +556,10 @@ function renderCard(data, cfg, dots) {
       <stop offset="0.7" stop-color="#7fa8cf" stop-opacity="0.12"/>
       <stop offset="1" stop-color="#7fa8cf" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="lantern" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f2d49b" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#f2d49b" stop-opacity="0"/>
+    </radialGradient>
     <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
       <stop offset="0" stop-color="#6fc6ff" stop-opacity="0.28"/>
       <stop offset="0.55" stop-color="#3f7fd6" stop-opacity="0.09"/>
@@ -597,16 +600,16 @@ function renderCard(data, cfg, dots) {
     <circle cx="700" cy="150" r="330" fill="url(#halo)" opacity="0.55"/>
 
     <!-- emblème -->
-    <circle cx="${emblemCx}" cy="${emblemCy}" r="92" fill="#050e1c" opacity="0.75"/>
-    <circle cx="${emblemCx}" cy="${emblemCy}" r="92" fill="none" stroke="#6f9cc8" stroke-opacity="0.55"/>
-    <circle cx="${emblemCx}" cy="${emblemCy}" r="84" fill="none" stroke="#2b4a6c"/>
+    <circle cx="${emblemCx}" cy="${emblemCy}" r="106" fill="#050e1c" opacity="0.78"/>
+    <circle cx="${emblemCx}" cy="${emblemCy}" r="106" fill="none" stroke="#6f9cc8" stroke-opacity="0.6"/>
+    <circle cx="${emblemCx}" cy="${emblemCy}" r="97" fill="none" stroke="#2b4a6c"/>
     <g mask="url(#art-fade)">${artMarkup}</g>
-    <path d="M${emblemCx} 92 l5 5 l-5 5 l-5 -5 z" fill="${CYAN}" fill-opacity="0.8"/>
-    <path d="M${emblemCx} 300 l5 -5 l-5 -5 l-5 5 z" fill="${CYAN}" fill-opacity="0.8"/>
+    <path d="M${emblemCx} 86 l5 5 l-5 5 l-5 -5 z" fill="${CYAN}" fill-opacity="0.8"/>
+    <path d="M${emblemCx} 310 l5 -5 l-5 -5 l-5 5 z" fill="${CYAN}" fill-opacity="0.8"/>
 
     <!-- nom -->
-    <text x="700" y="212" text-anchor="middle" font-family="${SERIF}" font-size="98" font-weight="500" fill="${CYAN}" opacity="0.3" filter="url(#soft-glow)" letter-spacing="2">${esc(data.login)}</text>
-    <text x="700" y="212" text-anchor="middle" font-family="${SERIF}" font-size="98" font-weight="500" fill="url(#name-fill)" letter-spacing="2">${esc(data.login)}</text>
+    <text x="700" y="212" text-anchor="middle" font-family="${SERIF}" font-size="${data.login.length > 10 ? 72 : data.login.length > 8 ? 84 : 98}" font-weight="500" fill="${CYAN}" opacity="0.3" filter="url(#soft-glow)" letter-spacing="2">${esc(data.login)}</text>
+    <text x="700" y="212" text-anchor="middle" font-family="${SERIF}" font-size="${data.login.length > 10 ? 72 : data.login.length > 8 ? 84 : 98}" font-weight="500" fill="url(#name-fill)" letter-spacing="2">${esc(data.login)}</text>
     <path d="M470 250 H640" stroke="#5f8fb8" stroke-opacity="0.45"/>
     <path d="M700 244 l6 6 l-6 6 l-6 -6 z" fill="${CYAN}" fill-opacity="0.7"/>
     <path d="M760 250 H930" stroke="#5f8fb8" stroke-opacity="0.45"/>
@@ -640,6 +643,14 @@ function renderCard(data, cfg, dots) {
     <text x="184" y="858" text-anchor="middle" font-family="${SERIF}" font-size="9.5" fill="${MUTED}" letter-spacing="2.6">PROFILE</text>
     ${site ? `<text x="184" y="888" text-anchor="middle" font-family="${MONO}" font-size="10" fill="#8aa4c2">${esc(site)}</text>` : ""}
     <text x="184" y="912" text-anchor="middle" font-family="${MONO}" font-size="10" fill="#5f7a99">${esc(frDate(today))}</text>
+
+    <circle cx="184" cy="1012" r="74" fill="url(#lantern)"/>
+    <g transform="translate(184,1018)" stroke="${GOLD}" stroke-opacity="0.75" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-7 -30 h14M-7 -30 v5M7 -30 v5"/>
+      <path d="M-9 -25 h18 l-2 28 h-14 z"/>
+      <path d="M-4 -18 h8 v13 h-8 z" fill="${GOLD}" fill-opacity="0.32" stroke="none"/>
+      <path d="M-8 5 h16"/>
+    </g>
 
     <!-- panneau statistiques -->
     <rect x="${statBox.x}" y="${statBox.y}" width="${statBox.w}" height="${statBox.h}" rx="14" fill="url(#panel)" stroke="${LINE}"/>
