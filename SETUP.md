@@ -54,8 +54,8 @@ Options :
 
 | Option | Effet |
 | --- | --- |
-| `-w 51` | largeur en caractères |
-| `--crop 0.05,0.04,0.9,0.84` | cadrage : gauche, haut, largeur, hauteur (0 à 1) |
+| `-w 62` | largeur en caractères |
+| `--crop 0.04,0.06,0.92,0.76` | cadrage : gauche, haut, largeur, hauteur (0 à 1) |
 | `--gamma 0.44` | inférieur à 1 relève les ombres (utile sur une image sombre) |
 | `--levels 1,99` | resserre le contraste |
 | `--chars " .:-+x#"` | jeu de caractères, du plus sombre au plus clair |
@@ -65,7 +65,7 @@ Commande utilisée pour la carte actuelle (image source `assets/art-source.webp`
 
 ```bash
 python scripts/ascii.py assets/art-source.webp -o assets/ascii.txt \
-  -w 51 --crop 0.05,0.04,0.9,0.84 --gamma 0.44 --levels 1,99 --chars " .:-+x#"
+  -w 62 --crop 0.04,0.06,0.92,0.76 --gamma 0.44 --levels 1,99 --chars " .:-+x#"
 ```
 
 Sans image, `assets/ascii.txt` contient un motif de remplacement.

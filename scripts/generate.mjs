@@ -381,13 +381,13 @@ function renderCard(data, cfg, ascii) {
 
   /* --- art ascii --- */
   const artTop = 40;
-  const lineHeight = 12;
+  const lineHeight = 10.8;
   const asciiLines = ascii
     ? `<g mask="url(#art-fade)">${ascii
         .split("\n")
         .map((line, index) => {
           const top = artTop + index * lineHeight;
-          return `<text x="1152" y="${n(top)}" text-anchor="end" font-family="${MONO}" font-size="10" fill="#dbe6f8" opacity="0.92" xml:space="preserve">${esc(line)}</text>`;
+          return `<text x="1152" y="${n(top)}" text-anchor="end" font-family="${MONO}" font-size="9.2" fill="#e4ebf9" opacity="0.94" xml:space="preserve">${esc(line)}</text>`;
         })
         .join("")}</g>`
     : "";
