@@ -16,26 +16,33 @@ function icon(slug) {
   return ICONS[slug] ?? ICONS.site;
 }
 
+/* Rangée compacte : les cinq boutons doivent tenir sur une seule ligne
+   dans la colonne du README, même sur un écran moyen. */
+const PILL_HEIGHT = 38;
+const LABEL_SIZE = 13.5;
+const CHAR_W = 6.7;
+
 function pillWidth(label) {
-  return Math.round(66 + label.length * 7.8 + 40);
+  return Math.round(31 + label.length * CHAR_W + 31);
 }
 
 export function renderPill(link) {
   const label = link.label;
   const slug = link.icon || label.toLowerCase();
   const width = pillWidth(label);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="46" viewBox="0 0 ${width} 46" role="img" aria-label="${esc(label)}">
+  const h = PILL_HEIGHT;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${h}" viewBox="0 0 ${width} ${h}" role="img" aria-label="${esc(label)}">
   <defs>
     <linearGradient id="pill-bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#0d1e34"/>
       <stop offset="1" stop-color="#08111f"/>
     </linearGradient>
   </defs>
-  <rect x="0.5" y="0.5" width="${width - 1}" height="45" rx="23" fill="url(#pill-bg)" stroke="#2f5175"/>
-  <rect x="0.5" y="0.5" width="${width - 1}" height="45" rx="23" fill="none" stroke="#7fd7ff" stroke-opacity="0.12"/>
-  <g transform="translate(27,23)" fill="none" stroke="#bfe2ff" stroke-opacity="0.85" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${icon(slug)}</g>
-  <text x="46" y="28" font-family="${SERIF}" font-size="15" font-weight="500" fill="#e9f3ff" letter-spacing="0.4">${esc(label)}</text>
-  <text x="${width - 22}" y="28.5" text-anchor="end" font-family="${SERIF}" font-size="13" fill="#6f93b8">↗</text>
+  <rect x="0.5" y="0.5" width="${width - 1}" height="${h - 1}" rx="${h / 2}" fill="url(#pill-bg)" stroke="#2f5175"/>
+  <rect x="0.5" y="0.5" width="${width - 1}" height="${h - 1}" rx="${h / 2}" fill="none" stroke="#7fd7ff" stroke-opacity="0.12"/>
+  <g transform="translate(20,${h / 2}) scale(0.8)" fill="none" stroke="#bfe2ff" stroke-opacity="0.85" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">${icon(slug)}</g>
+  <text x="31" y="${h / 2 + 4.9}" font-family="${SERIF}" font-size="${LABEL_SIZE}" font-weight="500" fill="#e9f3ff" letter-spacing="0.3">${esc(label)}</text>
+  <text x="${width - 14}" y="${h / 2 + 4.4}" text-anchor="end" font-family="${SERIF}" font-size="11" fill="#6f93b8">↗</text>
 </svg>
 `;
 }
@@ -69,7 +76,7 @@ export function renderPreview(cardSvg, pills) {
       .readme { border: 1px solid #30363d; border-radius: 6px; padding: 32px; }
       .card svg { display: block; width: 100%; height: auto; }
       .pills { display: flex; justify-content: center; gap: 10px; margin-top: 28px; flex-wrap: wrap; }
-      .pills svg { display: block; height: 46px; width: auto; }
+      .pills svg { display: block; height: 38px; width: auto; }
     </style>
   </head>
   <body>

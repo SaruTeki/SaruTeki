@@ -13,11 +13,11 @@
 </p>
 
 <p align="center">
-  <a href="https://saruteki.freebuff.site"><img src="assets/pill-website.svg" height="46" alt="Website"></a>
-  <a href="https://discord.com/users/282203638540009482"><img src="assets/pill-discord.svg" height="46" alt="Discord"></a>
-  <a href="https://www.youtube.com/channel/UCVpK9dEJY-ofXRN8BEyGGTw"><img src="assets/pill-youtube.svg" height="46" alt="YouTube"></a>
-  <a href="https://steamcommunity.com/profiles/76561198437413838"><img src="assets/pill-steam.svg" height="46" alt="Steam"></a>
-  <a href="https://github.com/SaruTeki"><img src="assets/pill-github.svg" height="46" alt="GitHub"></a>
+  <a href="https://saruteki.freebuff.site"><img src="assets/pill-website.svg" height="38" alt="Website"></a>
+  <a href="https://discord.com/users/282203638540009482"><img src="assets/pill-discord.svg" height="38" alt="Discord"></a>
+  <a href="https://www.youtube.com/channel/UCVpK9dEJY-ofXRN8BEyGGTw"><img src="assets/pill-youtube.svg" height="38" alt="YouTube"></a>
+  <a href="https://steamcommunity.com/profiles/76561198437413838"><img src="assets/pill-steam.svg" height="38" alt="Steam"></a>
+  <a href="https://github.com/SaruTeki"><img src="assets/pill-github.svg" height="38" alt="GitHub"></a>
 </p>
 
 <p align="center">
