@@ -13,15 +13,23 @@ import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const CARD_W = 1200;
-const CARD_H = 880;
-const PAD = 56;
+const CARD_H = 1180;
+const PAD = 48;
 
-const FONT =
+const SERIF =
   "Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif";
 const MONO =
   "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace";
 
-const GRAYS = ["#e8f2ff", "#a9c9ea", "#7aa0c8", "#52759c", "#2f4763"];
+/* Palette : royaume de nuit, lumière de glace, un peu d'or de lanterne. */
+const INK = "#e8f2ff";
+const INK_SOFT = "#c2d8ef";
+const MUTED = "#7f9ab8";
+const CYAN = "#7fd7ff";
+const GOLD = "#f2d49b";
+const LINE = "#2b4a6c";
+const PANEL = "#08152a";
+const LANGS = ["#e8f2ff", "#8fc6ea", "#5d9fd0", "#3f7db0", "#2c5b85"];
 
 /* ------------------------------- utilitaires ------------------------------ */
 
@@ -71,7 +79,7 @@ function frDate(date) {
 
 const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 
-/** Regroupe un historique jour par jour en 52 semaines (dimanche -> samedi). */
+/** 52 semaines de 7 jours (dimanche -> samedi), plus les totaux. */
 function buildWeeks(eventDays) {
   const counts = new Map();
   for (const day of eventDays) counts.set(day.date, (counts.get(day.date) ?? 0) + day.count);
@@ -82,12 +90,17 @@ function buildWeeks(eventDays) {
   const weeks = [];
   for (let index = 51; index >= 0; index -= 1) {
     const start = addDays(lastSunday, -index * 7);
+    const days = [];
     let total = 0;
     for (let offset = 0; offset < 7; offset += 1) {
-      total += counts.get(dayKey(addDays(start, offset))) ?? 0;
+      const date = dayKey(addDays(start, offset));
+      const count = counts.get(date) ?? 0;
+      days.push({ date, count });
+      total += count;
     }
-    weeks.push({ start: dayKey(start), count: total });
+    weeks.push({ start: dayKey(start), count: total, days });
   }
+
   const last30 = eventDays
     .filter((day) => day.date > dayKey(addDays(today, -30)))
     .reduce((sum, day) => sum + day.count, 0);
@@ -213,7 +226,7 @@ async function viaREST(login) {
     );
     eventDays = calendar.contributions.map((day) => ({ date: day.date, count: day.count }));
   } catch {
-    /* pas de calendrier : la courbe reste vide */
+    /* pas de calendrier : la carte reste lisible */
   }
 
   const { weeks, last30, total } = buildWeeks(eventDays);
@@ -239,10 +252,19 @@ function demoData(cfg) {
   ];
   const today = new Date(`${dayKey(new Date())}T00:00:00Z`);
   const lastSunday = addDays(today, -today.getUTCDay());
-  const weeks = counts.slice(-52).map((count, index) => ({
-    start: dayKey(addDays(lastSunday, -(51 - index) * 7)),
-    count,
-  }));
+  const weeks = [];
+  for (let index = 0; index < 52; index += 1) {
+    const start = addDays(lastSunday, -(51 - index) * 7);
+    const days = [];
+    let total = 0;
+    for (let offset = 0; offset < 7; offset += 1) {
+      const base = counts[(index * 7 + offset) % counts.length];
+      const count = offset === 0 ? 0 : Math.min(base, 3);
+      days.push({ date: dayKey(addDays(start, offset)), count });
+      total += count;
+    }
+    weeks.push({ start: dayKey(start), count: total, days });
+  }
   return {
     login: cfg.login === "VOTRE-PSEUDO" ? "votre-pseudo" : cfg.login,
     name: "Ton nom affiché",
@@ -266,7 +288,7 @@ function demoData(cfg) {
   };
 }
 
-/* --------------------------------- rendu SVG ------------------------------ */
+/* --------------------------------- art / svg ------------------------------ */
 
 /** Pointillé généré par scripts/halftone.py (fragment SVG), sinon vide. */
 function readDots() {
@@ -275,306 +297,415 @@ function readDots() {
   return fs.readFileSync(file, "utf8").trim();
 }
 
-/** Taille déclarée par le fragment : la carte s'y adapte pour ne pas déborder. */
 function dotsSize(fragment) {
   const match = fragment.match(/<g[^>]*width="([\d.]+)"[^>]*height="([\d.]+)"/);
-  if (!match) return { width: 378, height: 364 };
+  if (!match) return { width: 364, height: 357 };
   return { width: Number(match[1]), height: Number(match[2]) };
+}
+
+const ICONS = {
+  site: `<circle cx="0" cy="0" r="7"/><path d="M-7 0h14M0 -7c3 2 3 12 0 14M0 -7c-3 2 -3 12 0 14"/>`,
+  discord: `<path d="M-8 -5h16a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-7l-5 4v-4h-4a2 2 0 0 1 -2 -2v-7a2 2 0 0 1 2 -2z"/><circle cx="-3.5" cy="1.5" r="1.2"/><circle cx="3.5" cy="1.5" r="1.2"/>`,
+  youtube: `<rect x="-9" y="-6" width="18" height="12" rx="4"/><path d="M-2.5 -3l5 3l-5 3z"/>`,
+  steam: `<circle cx="0" cy="0" r="8"/><circle cx="3" cy="-3" r="2.4"/><path d="M-6 4l4 -2"/><circle cx="-4.5" cy="4.6" r="1.6"/>`,
+  github: `<circle cx="-4" cy="6" r="2.4"/><circle cx="-4" cy="-6" r="2.4"/><circle cx="5" cy="-2" r="2.4"/><path d="M-4 3.6v-7.2M-2 -4.8c2 -1.2 4 -0.4 5 1"/>`,
+};
+
+function icon(slug) {
+  return ICONS[slug] ?? ICONS.site;
 }
 
 function renderCard(data, cfg, dots) {
   const labels = cfg.labels;
-  const nameSize = data.login.length > 12 ? 78 : data.login.length > 8 ? 96 : 118;
+  const tagline = (cfg.tagline || "THE LOST DEVELOPER").toUpperCase();
+  const intro = cfg.intro || "Exploring ideas, one project at a time.";
+  const focus = cfg.focus || ["Design systems", "Developer tooling", "Game interfaces"];
   const site = (data.site || "").replace(/^https?:\/\//, "").replace(/\/$/, "");
   const today = new Date(`${dayKey(new Date())}T00:00:00Z`);
 
-  /* --- courbe 52 semaines --- */
-  const counts = data.weeks.map((week) => week.count);
-  const max = Math.max(...counts, 1);
-  const plotTop = 596;
-  const baseline = 744;
-  const step = (CARD_W - PAD * 2) / 52;
-  const barW = Math.min(14, step - 6);
+  /* --- en-tête : emblème + nom --- */
+  const artSize = dotsSize(dots);
+  const emblem = 154;
+  const artScale = emblem / artSize.width;
+  const artWidth = artSize.width * artScale;
+  const artHeight = artSize.height * artScale;
+  const emblemCx = 172;
+  const emblemCy = 198;
+  const artMarkup = dots
+    ? `<g transform="translate(${n(emblemCx - artWidth / 2)},${n(emblemCy - artHeight / 2)}) scale(${n(artScale)})">${dots}</g>`
+    : "";
 
-  const grid = [0.25, 0.5, 0.75]
+  /* --- statistiques --- */
+  const statY = 452;
+  const statBox = { x: 352, y: statY, w: 800, h: 148 };
+  const statCols = [452, 652, 852, 1052];
+  const stats = [
+    { icon: "github", value: data.commits, label: labels.commits },
+    { icon: "calendar", value: data.last30, label: labels.last30 },
+    { icon: "book", value: data.repos, label: labels.repos },
+    { icon: "code", value: data.languages.count, label: labels.langs },
+  ]
+    .map((stat, index) => {
+      const cx = statCols[index];
+      return `
+    <g transform="translate(${n(cx)},${statY + 52})" fill="none" stroke="${CYAN}" stroke-opacity="0.65" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${
+      stat.icon === "calendar"
+        ? `<rect x="-7" y="-6" width="14" height="13" rx="2"/><path d="M-7 -2h14M-3 -9v4M3 -9v4"/>`
+        : stat.icon === "book"
+          ? `<path d="M-7 -7h10a3 3 0 0 1 3 3v11h-10a3 3 0 0 1 -3 -3z"/><path d="M-7 4h13"/>`
+          : stat.icon === "code"
+            ? `<path d="M-3 -6l-6 6l6 6M3 -6l6 6l-6 6"/>`
+            : `<circle cx="0" cy="0" r="3"/><circle cx="9" cy="-7" r="2.4"/><circle cx="9" cy="7" r="2.4"/><path d="M2.6 -1.4l4.2 -4M2.6 1.4l4.2 4"/>`
+    }</g>
+    <text x="${n(cx)}" y="${statY + 96}" text-anchor="middle" font-family="${SERIF}" font-size="34" font-weight="600" fill="${INK}" letter-spacing="0.5">${esc(new Intl.NumberFormat("fr-FR").format(stat.value))}</text>
+    <text x="${n(cx)}" y="${statY + 120}" text-anchor="middle" font-family="${SERIF}" font-size="9.5" fill="${MUTED}" letter-spacing="1.8">${esc(stat.label.toUpperCase())}</text>`;
+    })
+    .join("");
+
+  const statRules = [552, 752, 952]
     .map(
-      (ratio) =>
-        `<line x1="${PAD}" y1="${n(baseline - (baseline - plotTop) * ratio)}" x2="${CARD_W - PAD}" y2="${n(baseline - (baseline - plotTop) * ratio)}" stroke="#ffffff" stroke-opacity="0.03" stroke-width="1"/>`,
+      (x) =>
+        `<line x1="${x}" y1="${statY + 28}" x2="${x}" y2="${statY + 120}" stroke="${LINE}" stroke-opacity="0.7"/>`,
     )
     .join("");
 
-  const monthRules = data.weeks
+  /* --- carte des contributions --- */
+  const heat = { x: 352, y: 620, w: 800, h: 236 };
+  const cell = 10;
+  const gap = 4;
+  const gridX = heat.x + 48;
+  const gridY = heat.y + 78;
+  const maxDay = Math.max(1, ...data.weeks.flatMap((week) => week.days.map((day) => day.count)));
+  const levelOf = (count) => {
+    if (count <= 0) return 0;
+    const ratio = count / maxDay;
+    if (ratio <= 0.2) return 1;
+    if (ratio <= 0.45) return 2;
+    if (ratio <= 0.7) return 3;
+    return 4;
+  };
+  const heatColors = ["#101f36", "#183a5c", "#245f8d", "#3f9ccb", "#7fd7ff"];
+
+  const cells = data.weeks
+    .map((week, weekIndex) =>
+      week.days
+        .map((day, dayIndex) => {
+          const level = levelOf(day.count);
+          const x = gridX + weekIndex * (cell + gap);
+          const y = gridY + dayIndex * (cell + gap);
+          const glow =
+            level === 4
+              ? `<rect x="${n(x - 1.5)}" y="${n(y - 1.5)}" width="${cell + 3}" height="${cell + 3}" rx="3" fill="${CYAN}" opacity="0.18"/>`
+              : "";
+          return `${glow}<rect x="${n(x)}" y="${n(y)}" width="${cell}" height="${cell}" rx="2.5" fill="${heatColors[level]}"><title>${esc(day.date)} : ${day.count}</title></rect>`;
+        })
+        .join(""),
+    )
+    .join("");
+
+  const monthCells = data.weeks
     .map((week, index) => {
       if (index === 0) return "";
       const date = new Date(`${week.start}T00:00:00Z`);
       const previous = new Date(`${data.weeks[index - 1].start}T00:00:00Z`);
       if (date.getUTCMonth() === previous.getUTCMonth()) return "";
-      return `<line x1="${n(PAD + index * step)}" y1="${plotTop - 6}" x2="${n(PAD + index * step)}" y2="${baseline}" stroke="#ffffff" stroke-opacity="0.04" stroke-width="1"/>`;
+      const x = gridX + index * (cell + gap);
+      return `<text x="${n(x)}" y="${heat.y + 68}" font-family="${SERIF}" font-size="10" fill="${MUTED}" letter-spacing="0.6">${MONTHS[date.getUTCMonth()]}</text>`;
     })
     .join("");
 
-  const peak = counts.indexOf(max);
-
-  const bars = data.weeks
-    .map((week, index) => {
-      if (week.count <= 0) {
-        const dotX = n(PAD + index * step + step / 2 - 1.5);
-        return `<rect x="${dotX}" y="${baseline - 4}" width="3" height="3" rx="1.5" fill="#1e3149"/>`;
-      }
-      const ratio = week.count / max;
-      const height = Math.max(6, Math.round(ratio * (baseline - plotTop)));
-      const x = n(PAD + index * step + (step - barW) / 2);
-      const glow = index === peak
-        ? `<rect x="${n(x - 3)}" y="${baseline - height - 3}" width="${n(barW + 6)}" height="${height + 3}" rx="${n(barW / 2 + 3)}" fill="#7fd7ff" opacity="0.12"/>`
-        : "";
-      return `${glow}<rect x="${x}" y="${baseline - height}" width="${n(barW)}" height="${height}" rx="${n(barW / 2)}" fill="url(#bar-fill)" opacity="${n(0.72 + 0.28 * ratio)}"/>`;
-    })
+  const weekdays = ["dim", "lun", "mar", "mer", "jeu", "ven", "sam"]
+    .map((name, index) =>
+      index % 2 === 1
+        ? `<text x="${heat.x + 38}" y="${gridY + index * (cell + gap) + 8}" text-anchor="end" font-family="${SERIF}" font-size="9" fill="#5f7a99">${name}</text>`
+        : "",
+    )
     .join("");
 
-  const peakMark =
-    max > 0
-      ? (() => {
-          const px = PAD + peak * step + step / 2;
-          const py = plotTop;
-          const anchorEnd = px > CARD_W / 2;
-          return `<line x1="${n(px)}" y1="${n(py - 12)}" x2="${n(px)}" y2="${plotTop + 10}" stroke="#7fd7ff" stroke-opacity="0.22" stroke-dasharray="2 5"/>
-  <circle cx="${n(px)}" cy="${n(py)}" r="3.4" fill="#eaf7ff"/>
-  <text x="${n(px + (anchorEnd ? -14 : 14))}" y="${plotTop + 14}" text-anchor="${anchorEnd ? "end" : "start"}" font-family="${MONO}" font-size="10.5" fill="#8fb8d8">pic ${max} / sem.</text>`;
-        })()
-      : "";
+  const heatLegend = `
+    <g transform="translate(${heat.x + 48},${heat.y + heat.h - 22})">
+      <text x="0" y="8" font-family="${SERIF}" font-size="9" fill="#5f7a99">Moins</text>
+      ${heatColors
+        .map(
+          (color, index) =>
+            `<rect x="${34 + index * 16}" y="0" width="10" height="10" rx="2.5" fill="${color}"/>`,
+        )
+        .join("")}
+      <text x="${34 + 5 * 16 + 6}" y="8" font-family="${SERIF}" font-size="9" fill="#5f7a99">Plus</text>
+    </g>`;
 
-  let lastMonth = -1;
-  let lastLabelX = -1000;
-  const monthLabels = data.weeks
-    .map((week, index) => {
-      const date = new Date(`${week.start}T00:00:00Z`);
-      const month = date.getUTCMonth();
-      if (month === lastMonth) return "";
-      lastMonth = month;
-      const x = PAD + index * step + barW / 2;
-      if (x - lastLabelX < 42 || x > CARD_W - PAD - 18) return "";
-      lastLabelX = x;
-      const anchor = x < PAD + 18 ? "start" : "middle";
-      return `<text x="${n(x)}" y="768" text-anchor="${anchor}" font-family="${FONT}" font-size="10.5" fill="#6f88a6" letter-spacing="0.5">${MONTHS[month]}</text>`;
-    })
-    .join("");
-
-  /* --- barre de langages --- */
+  /* --- langages --- */
+  const langPanel = { x: 352, y: 876, w: 800, h: 176 };
   const segments = [...data.languages.head, { name: labels.other, pct: data.languages.rest }]
     .filter((item) => item.pct > 0)
-    .map((item, index) => ({ ...item, color: GRAYS[index % GRAYS.length] }));
-  const gap = 6;
-  const usable = CARD_W - PAD * 2 - gap * (segments.length - 1);
-  let cursor = PAD;
+    .map((item, index) => ({ ...item, color: LANGS[index % LANGS.length] }));
+  const barGap = 4;
+  const barWidth = langPanel.w - 56;
+  const usable = barWidth - barGap * (segments.length - 1);
+  let cursor = langPanel.x + 28;
   const langBar = segments
     .map((segment) => {
       const width = Math.max(10, (segment.pct / 100) * usable);
-      const rect = `<rect x="${n(cursor)}" y="806" width="${n(width)}" height="10" rx="5" fill="${segment.color}"/>
-      <rect x="${n(cursor)}" y="806" width="${n(width)}" height="3" rx="1.5" fill="#ffffff" opacity="0.35"/>`;
-      cursor += width + gap;
+      const rect = `<rect x="${n(cursor)}" y="${langPanel.y + 54}" width="${n(width)}" height="12" rx="6" fill="${segment.color}"/>`;
+      cursor += width + barGap;
       return rect;
     })
     .join("");
 
-  let legendCursor = PAD;
-  const legend = segments
-    .map((segment) => {
-      const name = segment.name;
-      const pct = `%${segment.pct.toFixed(1).replace(".", ",")}`;
-      const width = Math.min(240, name.length * 6.6 + 84);
-      const group = `
-    <rect x="${n(legendCursor)}" y="838" width="9" height="9" rx="2.5" fill="${segment.color}"/>
-    <text x="${n(legendCursor + 16)}" y="846.5" font-family="${FONT}" font-size="12" fill="#c2d8ef">${esc(name)}</text>
-    <text x="${n(legendCursor + width - 22)}" y="846.5" text-anchor="end" font-family="${MONO}" font-size="11" fill="#8aa4c2">${esc(pct)}</text>`;
-      legendCursor += width;
-      return group;
+  const legendItems = segments.map((segment) => ({
+    name: segment.name,
+    color: segment.color,
+    pct: `%${segment.pct.toFixed(1).replace(".", ",")}`,
+  }));
+  const legendRow = (items, y, startX) => {
+    let x = startX;
+    return items
+      .map((item) => {
+        const group = `<circle cx="${n(x + 3)}" cy="${y - 3}" r="3" fill="${item.color}"/>
+      <text x="${n(x + 12)}" y="${y}" font-family="${SERIF}" font-size="11" fill="${INK_SOFT}">${esc(item.name)}</text>
+      <text x="${n(x + 12 + item.name.length * 6.1)}" y="${y}" font-family="${MONO}" font-size="9.5" fill="${MUTED}">${esc(item.pct)}</text>`;
+        x += 12 + item.name.length * 6.1 + 46;
+        return group;
+      })
+      .join("");
+  };
+  const legend = `${legendRow(legendItems.slice(0, 3), langPanel.y + 102, langPanel.x + 28)}
+    ${legendRow(legendItems.slice(3), langPanel.y + 130, langPanel.x + 28)}`;
+
+  /* --- technique --- */
+  const techNames = data.languages.head.map((item) => item.name).slice(0, 5);
+  const techChips = techNames
+    .map((name, index) => {
+      const x = 68 + index * 52;
+      const mono = ({ TypeScript: "TS", JavaScript: "JS", Python: "PY", HTML: "HT", CSS: "CS", "C#": "C#", "C++": "C++", PowerShell: "PS", Shell: "SH", Java: "JV", Go: "GO", Rust: "RS", PHP: "PHP", Vue: "VU", "Jupyter Notebook": "JN" })[name] || name.slice(0, 2).toUpperCase();
+      return `<rect x="${x}" y="580" width="42" height="42" rx="11" fill="${PANEL}" stroke="${LINE}"/>
+      <text x="${x + 21}" y="606" text-anchor="middle" font-family="${MONO}" font-size="11" fill="${INK_SOFT}">${esc(mono)}</text>`;
     })
     .join("");
 
-  /* --- tête en pointillé --- */
-  const artSize = dotsSize(dots);
-  const artBox = { width: 452, height: 396, top: 6 };
-  const artScale = Math.min(artBox.width / artSize.width, artBox.height / artSize.height);
-  const artLeft = CARD_W - 6 - artSize.width * artScale;
-  const artMarkup = dots
-    ? `<g mask="url(#art-fade)" transform="translate(${n(artLeft)},${artBox.top}) scale(${n(artScale)})">${dots}</g>`
-    : "";
-
-  /* --- colonnes de statistiques --- */
-  const colWidth = (CARD_W - PAD * 2) / 4;
-  const stats = [
-    { value: data.commits, label: labels.commits },
-    { value: data.last30, label: labels.last30 },
-    { value: data.repos, label: `${labels.repos} · ${data.privateRepos} ${labels.private}` },
-    { value: data.languages.count, label: labels.langs },
-  ]
-    .map((stat, index) => {
-      const x = PAD + colWidth * index;
-      return `
-  <g>
-    <line x1="${n(x)}" y1="416" x2="${n(x + 30)}" y2="416" stroke="url(#tick)" stroke-width="2" stroke-linecap="round"/>
-    <text x="${n(x)}" y="476" font-family="${FONT}" font-size="48" font-weight="600" fill="#f2f8ff" letter-spacing="0.5">${esc(new Intl.NumberFormat("fr-FR").format(stat.value))}</text>
-    <text x="${n(x)}" y="506" font-family="${FONT}" font-size="10" font-weight="600" fill="#8098b8" letter-spacing="1.9">${esc(stat.label.toUpperCase())}</text>
-  </g>`;
-    })
-    .join("");
-
-  const dividers = [1, 2, 3]
-    .map(
-      (index) =>
-        `<line x1="${n(PAD + colWidth * index - 18)}" y1="432" x2="${n(PAD + colWidth * index - 18)}" y2="510" stroke="#1b2a3d" stroke-width="1"/>`,
-    )
-    .join("");
-
-  /* --- poussière et ornements --- */
+  /* --- poussière --- */
   const rnd = (seed) => {
     const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
     return value - Math.floor(value);
   };
-  const dust = Array.from({ length: 16 }, (_, index) => {
-    const x = n(rnd(index + 1) * CARD_W);
-    const y = n(140 + rnd(index + 7) * (CARD_H - 210));
-    const radius = n(0.7 + rnd(index + 13) * 1.3);
-    const opacity = n(0.08 + rnd(index + 19) * 0.22);
-    const duration = n(6 + rnd(index + 23) * 6);
-    const delay = n(rnd(index + 29) * 8);
-    return `<circle cx="${x}" cy="${y}" r="${radius}" fill="#cfe9ff" opacity="${opacity}"><animate attributeName="opacity" values="${opacity};${n(opacity * 2.2)};${opacity}" dur="${duration}s" begin="-${delay}s" repeatCount="indefinite"/></circle>`;
+  const dust = Array.from({ length: 30 }, (_, index) => {
+    const x = n(30 + rnd(index + 1) * (CARD_W - 60));
+    const y = n(80 + rnd(index + 7) * (CARD_H - 200));
+    const radius = n(0.6 + rnd(index + 13) * 1.4);
+    const opacity = n(0.08 + rnd(index + 19) * 0.26);
+    const duration = n(7 + rnd(index + 23) * 7);
+    const delay = n(rnd(index + 29) * 9);
+    const twinkle =
+      index % 3 === 0
+        ? `<animate attributeName="opacity" values="${opacity};${n(opacity * 2.4)};${opacity}" dur="${duration}s" begin="-${delay}s" repeatCount="indefinite"/>`
+        : "";
+    return `<circle cx="${x}" cy="${y}" r="${radius}" fill="#d8ecff" opacity="${opacity}">${twinkle}</circle>`;
   }).join("");
 
-  const ornaments = `<g fill="none" stroke="#33526f" stroke-opacity="0.7" stroke-width="1">
-    <rect x="22" y="22" width="${CARD_W - 44}" height="${CARD_H - 44}" rx="26"/>
-    <path d="M40 74 L40 40 L74 40"/>
-    <path d="M${CARD_W - 40} 74 L${CARD_W - 40} 40 L${CARD_W - 74} 40"/>
-    <path d="M40 ${CARD_H - 74} L40 ${CARD_H - 40} L74 ${CARD_H - 40}"/>
-    <path d="M${CARD_W - 40} ${CARD_H - 74} L${CARD_W - 40} ${CARD_H - 40} L${CARD_W - 74} ${CARD_H - 40}"/>
-  </g>
-  <path d="M600 393 l7 7 l-7 7 l-7 -7 z" fill="#6fb8e8" fill-opacity="0.75"/>
-  <path d="M40 33 l7 7 l-7 7 l-7 -7 z" fill="#6fb8e8" fill-opacity="0.55"/>
-  <path d="M${CARD_W - 40} 33 l7 7 l-7 7 l-7 -7 z" fill="#6fb8e8" fill-opacity="0.55"/>
-  <path d="M40 ${CARD_H - 33} l7 7 l-7 7 l-7 -7 z" fill="#6fb8e8" fill-opacity="0.55"/>
-  <path d="M${CARD_W - 40} ${CARD_H - 33} l7 7 l-7 7 l-7 -7 z" fill="#6fb8e8" fill-opacity="0.55"/>`;
+  /* --- ciel de fond --- */
+  const skylineFar = (() => {
+    let d = `M0 372`;
+    for (let x = 0; x <= CARD_W; x += 22) {
+      const height = 26 + Math.abs(Math.sin(x * 0.031)) * 74 + Math.abs(Math.cos(x * 0.009)) * 34;
+      d += ` L${x} ${n(372 - height)}`;
+    }
+    return `${d} L${CARD_W} 440 L0 440 Z`;
+  })();
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_W}" height="${CARD_H}" viewBox="0 0 ${CARD_W} ${CARD_H}" role="img" aria-label="Carte de profil de ${esc(data.login)}">
+  const skylineNear = (() => {
+    let d = `M0 430`;
+    for (let x = 0; x <= CARD_W; x += 30) {
+      const height = 10 + Math.abs(Math.sin(x * 0.021 + 1.7)) * 42 + Math.abs(Math.cos(x * 0.013)) * 22;
+      d += ` L${x} ${n(430 - height)}`;
+    }
+    return `${d} L${CARD_W} 470 L0 470 Z`;
+  })();
+
+  const spires = [812, 872, 936, 1006, 1072, 1128]
+    .map((x, index) => {
+      const height = 70 + ((index * 37) % 60);
+      const base = 372;
+      return `<path d="M${x} ${base} L${x + 7} ${base - height} L${x + 14} ${base} Z" fill="#071223" opacity="0.9"/>
+      <circle cx="${x + 7}" cy="${base - height + 4}" r="2" fill="${CYAN}" opacity="0.35"/>`;
+    })
+    .join("");
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_W}" height="${CARD_H}" viewBox="0 0 ${CARD_W} ${CARD_H}" role="img" aria-label="Profil de ${esc(data.login)}">
   <defs>
-    <linearGradient id="card-bg" x1="0" y1="0" x2="0.7" y2="1">
-      <stop offset="0" stop-color="#142340"/>
-      <stop offset="0.45" stop-color="#0d1a30"/>
-      <stop offset="1" stop-color="#070d18"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0" stop-color="#0a1426"/>
+      <stop offset="0.42" stop-color="#081326"/>
+      <stop offset="1" stop-color="#050b16"/>
     </linearGradient>
-    <linearGradient id="edge" x1="0" y1="0" x2="0.4" y2="1">
-      <stop offset="0" stop-color="#5d86b4" stop-opacity="0.8"/>
-      <stop offset="0.5" stop-color="#22364f"/>
-      <stop offset="1" stop-color="#101a29"/>
+    <linearGradient id="edge" x1="0" y1="0" x2="0.5" y2="1">
+      <stop offset="0" stop-color="#6f9cc8" stop-opacity="0.75"/>
+      <stop offset="0.5" stop-color="#24405f"/>
+      <stop offset="1" stop-color="#122036"/>
     </linearGradient>
-    <linearGradient id="name-fill" x1="0" y1="0" x2="0.55" y2="1">
+    <linearGradient id="name-fill" x1="0" y1="0" x2="0.4" y2="1">
       <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="1" stop-color="#b9d4f2"/>
+      <stop offset="0.6" stop-color="#e2eefc"/>
+      <stop offset="1" stop-color="#b7d2ee"/>
     </linearGradient>
-    <linearGradient id="bar-fill" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#e6f3ff"/>
-      <stop offset="1" stop-color="#6d90b8"/>
+    <linearGradient id="panel" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#0b1a2f" stop-opacity="0.94"/>
+      <stop offset="1" stop-color="#071121" stop-opacity="0.94"/>
     </linearGradient>
-    <linearGradient id="tick" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#7fd7ff"/>
-      <stop offset="1" stop-color="#7fd7ff" stop-opacity="0"/>
-    </linearGradient>
+    <radialGradient id="moon" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#eef6ff" stop-opacity="0.85"/>
+      <stop offset="0.35" stop-color="#cfe2f6" stop-opacity="0.55"/>
+      <stop offset="0.7" stop-color="#7fa8cf" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#7fa8cf" stop-opacity="0"/>
+    </radialGradient>
     <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#6fc6ff" stop-opacity="0.20"/>
-      <stop offset="0.5" stop-color="#4d7fd6" stop-opacity="0.07"/>
-      <stop offset="1" stop-color="#3a63b0" stop-opacity="0"/>
+      <stop offset="0" stop-color="#6fc6ff" stop-opacity="0.28"/>
+      <stop offset="0.55" stop-color="#3f7fd6" stop-opacity="0.09"/>
+      <stop offset="1" stop-color="#2b5a9c" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="halo-2" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.05"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="art-fade-grad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#fff" stop-opacity="0.85"/>
-      <stop offset="0.06" stop-color="#fff" stop-opacity="1"/>
-      <stop offset="0.9" stop-color="#fff" stop-opacity="1"/>
-      <stop offset="1" stop-color="#fff" stop-opacity="0.2"/>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a1426" stop-opacity="0"/>
+      <stop offset="1" stop-color="#050b16" stop-opacity="0.95"/>
     </linearGradient>
-    <filter id="name-glow" x="-15%" y="-60%" width="130%" height="220%">
-      <feGaussianBlur stdDeviation="16"/>
-    </filter>
+    <linearGradient id="art-fade-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="0.92" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0.35"/>
+    </linearGradient>
     <mask id="art-fade" maskContentUnits="objectBoundingBox">
       <rect x="0" y="0" width="1" height="1" fill="url(#art-fade-grad)"/>
     </mask>
+    <filter id="soft-glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
     <clipPath id="card-clip">
-      <rect x="0" y="0" width="${CARD_W}" height="${CARD_H}" rx="32"/>
+      <rect x="0" y="0" width="${CARD_W}" height="${CARD_H}" rx="6"/>
     </clipPath>
   </defs>
 
   <g clip-path="url(#card-clip)">
-    <rect x="0" y="0" width="${CARD_W}" height="${CARD_H}" fill="url(#card-bg)"/>
-    <ellipse cx="1000" cy="210" rx="340" ry="290" fill="url(#halo)">
-      <animate attributeName="opacity" values="0.8;1;0.8" dur="7s" repeatCount="indefinite"/>
-    </ellipse>
-    <ellipse cx="900" cy="40" rx="420" ry="190" fill="url(#halo)" opacity="0.5"/>
-    <ellipse cx="150" cy="840" rx="460" ry="240" fill="url(#halo-2)"/>
-    <ellipse cx="280" cy="200" rx="330" ry="120" fill="url(#halo)" opacity="0.45"/>
+    <rect x="0" y="0" width="${CARD_W}" height="${CARD_H}" fill="url(#bg)"/>
+
+    <!-- ciel -->
+    <circle cx="1012" cy="126" r="104" fill="url(#moon)" opacity="0.8"/>
+    <circle cx="1012" cy="126" r="38" fill="#e8f2ff" opacity="0.82"/>
+    <circle cx="1012" cy="126" r="38" fill="#ffffff" opacity="0.14" filter="url(#soft-glow)"/>
+    <path d="${skylineNear}" fill="#060f1d"/>
+    ${spires}
+    <path d="${skylineFar}" fill="#081426"/>
+    <rect x="0" y="300" width="${CARD_W}" height="220" fill="url(#fade)" opacity="0.85"/>
+    <circle cx="172" cy="196" r="180" fill="url(#halo)"/>
+    <circle cx="700" cy="150" r="330" fill="url(#halo)" opacity="0.55"/>
+
+    <!-- emblème -->
+    <circle cx="${emblemCx}" cy="${emblemCy}" r="92" fill="#050e1c" opacity="0.75"/>
+    <circle cx="${emblemCx}" cy="${emblemCy}" r="92" fill="none" stroke="#6f9cc8" stroke-opacity="0.55"/>
+    <circle cx="${emblemCx}" cy="${emblemCy}" r="84" fill="none" stroke="#2b4a6c"/>
+    <g mask="url(#art-fade)">${artMarkup}</g>
+    <path d="M${emblemCx} 92 l5 5 l-5 5 l-5 -5 z" fill="${CYAN}" fill-opacity="0.8"/>
+    <path d="M${emblemCx} 300 l5 -5 l-5 -5 l-5 5 z" fill="${CYAN}" fill-opacity="0.8"/>
+
+    <!-- nom -->
+    <text x="700" y="212" text-anchor="middle" font-family="${SERIF}" font-size="98" font-weight="500" fill="${CYAN}" opacity="0.3" filter="url(#soft-glow)" letter-spacing="2">${esc(data.login)}</text>
+    <text x="700" y="212" text-anchor="middle" font-family="${SERIF}" font-size="98" font-weight="500" fill="url(#name-fill)" letter-spacing="2">${esc(data.login)}</text>
+    <path d="M470 250 H640" stroke="#5f8fb8" stroke-opacity="0.45"/>
+    <path d="M700 244 l6 6 l-6 6 l-6 -6 z" fill="${CYAN}" fill-opacity="0.7"/>
+    <path d="M760 250 H930" stroke="#5f8fb8" stroke-opacity="0.45"/>
+    <text x="700" y="286" text-anchor="middle" font-family="${SERIF}" font-size="14" fill="${INK_SOFT}" letter-spacing="6">— ${esc(tagline)} —</text>
+
+    <!-- poussière -->
     ${dust}
-    ${ornaments}
 
-    <!-- tête en pointillé -->
-    ${artMarkup}
+    <!-- colonne de gauche -->
+    <rect x="48" y="404" width="272" height="36" rx="18" fill="${PANEL}" stroke="${LINE}"/>
+    <text x="184" y="427" text-anchor="middle" font-family="${SERIF}" font-size="12.5" fill="${INK_SOFT}" letter-spacing="2.4">${esc(cfg.badgeText || "THE LOST DEVELOPER")}</text>
 
-    <!-- badge + barre du haut -->
-    <rect x="${PAD}" y="50" width="${n(30 + cfg.badge.length * 8.6)}" height="28" rx="9" fill="#0e1d31" stroke="#2d4a68"/>
-    <circle cx="${PAD + 15}" cy="64" r="3" fill="#f2d49b"/>
-    <circle cx="${PAD + 15}" cy="64" r="6.5" fill="#f2d49b" opacity="0.16"/>
-    <text x="${PAD + 27}" y="68" font-family="${FONT}" font-size="11" font-weight="600" fill="#d8ebff" letter-spacing="1.8">${esc(cfg.badge)}</text>
+    <text x="184" y="480" text-anchor="middle" font-family="${SERIF}" font-size="15" font-style="italic" fill="#a8c4e0">${esc(intro)}</text>
 
+    <path d="M92 520 H276" stroke="${LINE}"/>
+    <path d="M184 514 l6 6 l-6 6 l-6 -6 z" fill="${CYAN}" fill-opacity="0.55"/>
 
-    <!-- identité -->
-    <text x="${PAD - 4}" y="244" font-family="${FONT}" font-size="${nameSize}" font-weight="600" fill="#5fbcff" opacity="0.32" filter="url(#name-glow)" letter-spacing="${data.login.length > 8 ? -0.5 : 1}">${esc(data.login)}</text>
-    <text x="${PAD - 4}" y="244" font-family="${FONT}" font-size="${nameSize}" font-weight="600" fill="url(#name-fill)" letter-spacing="${data.login.length > 8 ? -0.5 : 1}">${esc(data.login)}</text>
-    <path d="M${PAD} 274 H${n(PAD + 176)}" stroke="#5f8fb8" stroke-opacity="0.5" stroke-width="1"/>
-    <path d="M${n(PAD + 185)} 268 l6 6 l-6 6 l-6 -6 z" fill="#7fd7ff" fill-opacity="0.75"/>
-    <text x="${PAD}" y="296" font-family="${FONT}" font-size="16" font-weight="500" fill="#cfe2f8">${esc(data.name)}</text>
-    ${site ? `<text x="${PAD}" y="328" font-family="${MONO}" font-size="12.5" fill="#8098b8">${esc(site)}<tspan fill="#bfe2ff" dx="6">↗</tspan></text>` : ""}
+    <text x="184" y="562" text-anchor="middle" font-family="${SERIF}" font-size="9.5" fill="${MUTED}" letter-spacing="2.6">TECH STACK</text>
+    ${techChips}
 
-    <line x1="${PAD}" y1="400" x2="${CARD_W - PAD}" y2="400" stroke="url(#edge)" stroke-width="1"/>
-    ${dividers}
+    <path d="M92 660 H276" stroke="${LINE}"/>
+    <text x="184" y="700" text-anchor="middle" font-family="${SERIF}" font-size="9.5" fill="${MUTED}" letter-spacing="2.6">FOCUS</text>
+    ${focus
+      .map(
+        (item, index) =>
+          `<text x="184" y="${732 + index * 24}" text-anchor="middle" font-family="${SERIF}" font-size="12" fill="${INK_SOFT}">${esc(item)}</text>`,
+      )
+      .join("")}
+
+    <path d="M92 818 H276" stroke="${LINE}"/>
+    <text x="184" y="858" text-anchor="middle" font-family="${SERIF}" font-size="9.5" fill="${MUTED}" letter-spacing="2.6">PROFILE</text>
+    ${site ? `<text x="184" y="888" text-anchor="middle" font-family="${MONO}" font-size="10" fill="#8aa4c2">${esc(site)}</text>` : ""}
+    <text x="184" y="912" text-anchor="middle" font-family="${MONO}" font-size="10" fill="#5f7a99">${esc(frDate(today))}</text>
+
+    <!-- panneau statistiques -->
+    <rect x="${statBox.x}" y="${statBox.y}" width="${statBox.w}" height="${statBox.h}" rx="14" fill="url(#panel)" stroke="${LINE}"/>
+    ${statRules}
     ${stats}
 
-    <line x1="${PAD}" y1="528" x2="${CARD_W - PAD}" y2="528" stroke="#1b2a3d" stroke-width="1"/>
-    <text x="${PAD}" y="566" font-family="${FONT}" font-size="10" font-weight="600" fill="#7d94b2" letter-spacing="2.1">${esc(labels.weeks.toUpperCase())}</text>
-    <text x="${CARD_W - PAD}" y="566" text-anchor="end" font-family="${MONO}" font-size="10.5" fill="#7d94b2">${esc(frDate(today))}</text>
+    <!-- panneau contributions -->
+    <rect x="${heat.x}" y="${heat.y}" width="${heat.w}" height="${heat.h}" rx="14" fill="url(#panel)" stroke="${LINE}"/>
+    <path d="M${heat.x + 28} 656 h6 v-10 h4 v10 h6" fill="none" stroke="${CYAN}" stroke-opacity="0.7" stroke-width="1.3"/>
+    <text x="${heat.x + 50}" y="662" font-family="${SERIF}" font-size="11" fill="${INK_SOFT}" letter-spacing="2.2">CONTRIBUTIONS</text>
+    <text x="${heat.x + heat.w - 28}" y="662" text-anchor="end" font-family="${SERIF}" font-size="10" fill="${MUTED}">${new Intl.NumberFormat("fr-FR").format(data.commits)} contributions · 12 derniers mois</text>
+    ${monthCells}
+    ${weekdays}
+    ${cells}
+    ${heatLegend}
 
-    ${grid}
-    ${monthRules}
-    <line x1="${PAD}" y1="${baseline}" x2="${CARD_W - PAD}" y2="${baseline}" stroke="#2b4058" stroke-width="1" stroke-dasharray="3 6"/>
-    ${bars}
-    ${peakMark}
-    ${monthLabels}
-
-    <line x1="${PAD}" y1="790" x2="${CARD_W - PAD}" y2="790" stroke="#1b2a3d" stroke-width="1"/>
+    <!-- panneau langages -->
+    <rect x="${langPanel.x}" y="${langPanel.y}" width="${langPanel.w}" height="${langPanel.h}" rx="14" fill="url(#panel)" stroke="${LINE}"/>
+    <text x="${langPanel.x + 28}" y="${langPanel.y + 26}" font-family="${SERIF}" font-size="11" fill="${INK_SOFT}" letter-spacing="2.2">${esc(labels.langs.toUpperCase())}</text>
     ${langBar}
     ${legend}
+    <text x="${langPanel.x + langPanel.w - 28}" y="${langPanel.y + 26}" text-anchor="end" font-family="${SERIF}" font-size="10" fill="${MUTED}">${data.languages.count} langages</text>
+
+    <!-- bas de carte -->
+    <path d="M360 1092 H840" stroke="${LINE}" stroke-opacity="0.8"/>
+    <path d="M600 1084 l8 8 l-8 8 l-8 -8 z" fill="${CYAN}" fill-opacity="0.55"/>
   </g>
 
-  <rect x="0.5" y="0.5" width="${CARD_W - 1}" height="${CARD_H - 1}" rx="32" fill="none" stroke="url(#edge)" stroke-width="1"/>
+  <rect x="12.5" y="12.5" width="${CARD_W - 25}" height="${CARD_H - 25}" rx="4" fill="none" stroke="url(#edge)"/>
+  <rect x="22.5" y="22.5" width="${CARD_W - 45}" height="${CARD_H - 45}" rx="2" fill="none" stroke="#26425f" stroke-opacity="0.55"/>
+  <g fill="none" stroke="#4d7398" stroke-opacity="0.75">
+    <path d="M22 108 C22 62 62 22 108 22"/>
+    <path d="M${CARD_W - 22} 108 C${CARD_W - 22} 62 ${CARD_W - 62} 22 ${CARD_W - 108} 22"/>
+    <path d="M22 ${CARD_H - 108} C22 ${CARD_H - 62} 62 ${CARD_H - 22} 108 ${CARD_H - 22}"/>
+    <path d="M${CARD_W - 22} ${CARD_H - 108} C${CARD_W - 22} ${CARD_H - 62} ${CARD_W - 62} ${CARD_H - 22} ${CARD_W - 108} ${CARD_H - 22}"/>
+  </g>
+  <g fill="${CYAN}" fill-opacity="0.65">
+    <circle cx="108" cy="22" r="2"/><circle cx="${CARD_W - 108}" cy="22" r="2"/>
+    <circle cx="108" cy="${CARD_H - 22}" r="2"/><circle cx="${CARD_W - 108}" cy="${CARD_H - 22}" r="2"/>
+    <circle cx="22" cy="108" r="2"/><circle cx="22" cy="${CARD_H - 108}" r="2"/>
+    <circle cx="${CARD_W - 22}" cy="108" r="2"/><circle cx="${CARD_W - 22}" cy="${CARD_H - 108}" r="2"/>
+  </g>
 </svg>
 `;
 }
 
 function pillWidth(label) {
-  return Math.round(58 + label.length * 8.4 + 40);
+  return Math.round(66 + label.length * 7.8 + 40);
 }
 
-function renderPill(label, width) {
+function renderPill(link) {
+  const label = link.label;
+  const slug = link.icon || label.toLowerCase();
+  const width = pillWidth(label);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="46" viewBox="0 0 ${width} 46" role="img" aria-label="${esc(label)}">
   <defs>
     <linearGradient id="pill-bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#102138"/>
-      <stop offset="1" stop-color="#081120"/>
+      <stop offset="0" stop-color="#0d1e34"/>
+      <stop offset="1" stop-color="#08111f"/>
     </linearGradient>
   </defs>
-  <rect x="0.5" y="0.5" width="${width - 1}" height="45" rx="23" fill="url(#pill-bg)" stroke="#2d4a68"/>
-  <circle cx="25" cy="23" r="6" fill="#7fd7ff" opacity="0.16"/>
-  <circle cx="25" cy="23" r="3.2" fill="#bfe2ff"/>
-  <text x="42" y="28" font-family="${FONT}" font-size="15" font-weight="600" fill="#e9f3ff" letter-spacing="0.3">${esc(label)}</text>
-  <text x="${width - 24}" y="28.5" text-anchor="end" font-family="${FONT}" font-size="13" fill="#7fa0c0">↗</text>
+  <rect x="0.5" y="0.5" width="${width - 1}" height="45" rx="23" fill="url(#pill-bg)" stroke="#2f5175"/>
+  <rect x="0.5" y="0.5" width="${width - 1}" height="45" rx="23" fill="none" stroke="#7fd7ff" stroke-opacity="0.12"/>
+  <g transform="translate(27,23)" fill="none" stroke="#bfe2ff" stroke-opacity="0.85" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${icon(slug)}</g>
+  <text x="46" y="28" font-family="${SERIF}" font-size="15" font-weight="500" fill="#e9f3ff" letter-spacing="0.4">${esc(label)}</text>
+  <text x="${width - 22}" y="28.5" text-anchor="end" font-family="${SERIF}" font-size="13" fill="#6f93b8">↗</text>
 </svg>
 `;
 }
@@ -651,7 +782,7 @@ async function main() {
   const pills = [];
   for (const link of cfg.links) {
     const slug = link.label.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-    const pillSvg = renderPill(link.label, pillWidth(link.label));
+    const pillSvg = renderPill(link);
     fs.writeFileSync(path.join(assets, `pill-${slug}.svg`), pillSvg, "utf8");
     pills.push({ label: link.label, svg: pillSvg });
   }
@@ -663,7 +794,7 @@ async function main() {
   );
 
   console.log(
-    `${cardPath} — ${data.login} : ${data.commits} commits, ${data.last30} sur 30 j, ` +
+    `${cardPath} — ${data.login} : ${data.commits} contributions, ${data.last30} sur 30 j, ` +
       `${data.repos} dépôts (${data.privateRepos} privés), ${data.languages.count} langages`,
   );
 }
