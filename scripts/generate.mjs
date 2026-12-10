@@ -331,7 +331,7 @@ function frame(box, { cut = 26, rule = 22 } = {}) {
 function renderCard(data, cfg) {
   const labels = cfg.labels;
   const tagline = (cfg.tagline || "THE LOST DEVELOPER").toUpperCase();
-  const intro = cfg.intro || "Exploring ideas, one project at a time.";
+  const intro = cfg.intro || data.bio || "Exploring ideas, one project at a time.";
   const focus = cfg.focus || ["Design systems", "Developer tooling", "Game interfaces"];
   const site = (data.site || "").replace(/^https?:\/\//, "").replace(/\/$/, "");
   const today = new Date(`${dayKey(new Date())}T00:00:00Z`);
@@ -406,8 +406,8 @@ function renderCard(data, cfg) {
             ? `<path d="M-3 -7l-7 7l7 7M3 -7l7 7l-7 7"/>`
             : `<path d="M-8 8v-9M0 8v-15M8 8v-6"/><path d="M-10 8h20"/>`
     }</g>
-    <text x="${n(cx)}" y="${statY + 96}" text-anchor="middle" font-family="${SERIF}" font-size="34" font-weight="600" fill="${INK}" letter-spacing="0.5">${esc(new Intl.NumberFormat("fr-FR").format(stat.value))}</text>
-    <text x="${n(cx)}" y="${statY + 120}" text-anchor="middle" font-family="${SERIF}" font-size="9.5" fill="${MUTED}" letter-spacing="1.8">${esc(stat.label.toUpperCase())}</text>`;
+    <text x="${n(cx)}" y="${statY + 96}" text-anchor="middle" font-family="${SERIF}" font-size="36" font-weight="600" fill="${INK}" letter-spacing="0.5">${esc(new Intl.NumberFormat("fr-FR").format(stat.value))}</text>
+    <text x="${n(cx)}" y="${statY + 121}" text-anchor="middle" font-family="${SERIF}" font-size="10.5" fill="${MUTED}" letter-spacing="1.4">${esc(stat.label.toUpperCase())}</text>`;
     })
     .join("");
 
@@ -459,28 +459,28 @@ function renderCard(data, cfg) {
       const previous = new Date(`${data.weeks[index - 1].start}T00:00:00Z`);
       if (date.getUTCMonth() === previous.getUTCMonth()) return "";
       const x = gridX + index * (cell + gap);
-      return `<text x="${n(x)}" y="${heat.y + 68}" font-family="${SERIF}" font-size="10" fill="${MUTED}" letter-spacing="0.6">${MONTHS[date.getUTCMonth()]}</text>`;
+      return `<text x="${n(x)}" y="${heat.y + 68}" font-family="${SERIF}" font-size="11" fill="${MUTED}" letter-spacing="0.5">${MONTHS[date.getUTCMonth()]}</text>`;
     })
     .join("");
 
   const weekdays = ["dim", "lun", "mar", "mer", "jeu", "ven", "sam"]
     .map((name, index) =>
       index % 2 === 1
-        ? `<text x="${heat.x + 38}" y="${gridY + index * (cell + gap) + 8}" text-anchor="end" font-family="${SERIF}" font-size="9" fill="#5f7a99">${name}</text>`
+        ? `<text x="${heat.x + 38}" y="${gridY + index * (cell + gap) + 8}" text-anchor="end" font-family="${SERIF}" font-size="10" fill="#6d8bab">${name}</text>`
         : "",
     )
     .join("");
 
   const heatLegend = `
     <g transform="translate(${heat.x + 48},${heat.y + heat.h - 22})">
-      <text x="0" y="8" font-family="${SERIF}" font-size="9" fill="#5f7a99">Moins</text>
+      <text x="0" y="8" font-family="${SERIF}" font-size="10" fill="#6d8bab">Moins</text>
       ${heatColors
         .map(
           (color, index) =>
             `<rect x="${34 + index * 16}" y="0" width="10" height="10" rx="2.5" fill="${color}"/>`,
         )
         .join("")}
-      <text x="${34 + 5 * 16 + 6}" y="8" font-family="${SERIF}" font-size="9" fill="#5f7a99">Plus</text>
+      <text x="${34 + 5 * 16 + 6}" y="8" font-family="${SERIF}" font-size="10" fill="#6d8bab">Plus</text>
     </g>`;
 
   /* --- langages --- */
@@ -511,15 +511,17 @@ function renderCard(data, cfg) {
     return items
       .map((item) => {
         const group = `<circle cx="${n(x + 3)}" cy="${y - 3}" r="3" fill="${item.color}"/>
-      <text x="${n(x + 12)}" y="${y}" font-family="${SERIF}" font-size="11" fill="${INK_SOFT}">${esc(item.name)}</text>
-      <text x="${n(x + 12 + item.name.length * 6.1)}" y="${y}" font-family="${MONO}" font-size="9.5" fill="${MUTED}">${esc(item.pct)}</text>`;
-        x += 12 + item.name.length * 6.1 + 46;
+      <text x="${n(x + 12)}" y="${y}" font-family="${SERIF}" font-size="11.5" fill="${INK_SOFT}">${esc(item.name)}</text>
+      <text x="${n(x + 12 + item.name.length * 6.5)}" y="${y}" font-family="${MONO}" font-size="10" fill="${MUTED}">${esc(item.pct)}</text>`;
+        x += 14 + item.name.length * 6.5 + 50;
         return group;
       })
       .join("");
   };
-  const legend = `${legendRow(legendItems.slice(0, 3), langPanel.y + 102, langPanel.x + 28)}
-    ${legendRow(legendItems.slice(3), langPanel.y + 130, langPanel.x + 28)}`;
+  const legend = segments.length
+    ? `${legendRow(legendItems.slice(0, 3), langPanel.y + 102, langPanel.x + 28)}
+    ${legendRow(legendItems.slice(3), langPanel.y + 130, langPanel.x + 28)}`
+    : `<text x="${langPanel.x + 28}" y="${langPanel.y + 104}" font-family="${SERIF}" font-size="11.5" fill="${MUTED}">Aucune donnée de langage pour l'instant.</text>`;
 
   /* --- technique --- */
   const techNames = data.languages.head.map((item) => item.name).slice(0, 5);
@@ -528,7 +530,7 @@ function renderCard(data, cfg) {
       const x = 68 + index * 52;
       const mono = ({ TypeScript: "TS", JavaScript: "JS", Python: "PY", HTML: "HT", CSS: "CS", "C#": "C#", "C++": "C++", PowerShell: "PS", Shell: "SH", Java: "JV", Go: "GO", Rust: "RS", PHP: "PHP", Vue: "VU", "Jupyter Notebook": "JN" })[name] || name.slice(0, 2).toUpperCase();
       return `<rect x="${x}" y="580" width="42" height="42" rx="11" fill="${PANEL}" stroke="${LINE}"/>
-      <text x="${x + 21}" y="606" text-anchor="middle" font-family="${MONO}" font-size="11" fill="${INK_SOFT}">${esc(mono)}</text>`;
+      <text x="${x + 21}" y="606" text-anchor="middle" font-family="${MONO}" font-size="11.5" fill="${INK_SOFT}">${esc(mono)}</text>`;
     })
     .join("");
 
@@ -657,11 +659,11 @@ function renderCard(data, cfg) {
     <path d="M92 520 H276" stroke="${LINE}"/>
     <path d="M184 514 l6 6 l-6 6 l-6 -6 z" fill="${CYAN}" fill-opacity="0.55"/>
 
-    <text x="184" y="562" text-anchor="middle" font-family="${SERIF}" font-size="9.5" fill="${MUTED}" letter-spacing="2.6">TECH STACK</text>
+    <text x="184" y="562" text-anchor="middle" font-family="${SERIF}" font-size="10.5" fill="${MUTED}" letter-spacing="2.4">TECH STACK</text>
     ${techChips}
 
     <path d="M92 660 H276" stroke="${LINE}"/>
-    <text x="184" y="700" text-anchor="middle" font-family="${SERIF}" font-size="9.5" fill="${MUTED}" letter-spacing="2.6">FOCUS</text>
+    <text x="184" y="700" text-anchor="middle" font-family="${SERIF}" font-size="10.5" fill="${MUTED}" letter-spacing="2.4">FOCUS</text>
     ${focus
       .map(
         (item, index) =>
@@ -670,9 +672,9 @@ function renderCard(data, cfg) {
       .join("")}
 
     <path d="M92 818 H276" stroke="${LINE}"/>
-    <text x="184" y="858" text-anchor="middle" font-family="${SERIF}" font-size="9.5" fill="${MUTED}" letter-spacing="2.6">PROFILE</text>
-    ${site ? `<text x="184" y="888" text-anchor="middle" font-family="${MONO}" font-size="10" fill="#8aa4c2">${esc(site)}</text>` : ""}
-    <text x="184" y="912" text-anchor="middle" font-family="${MONO}" font-size="10" fill="#5f7a99">${esc(frDate(today))}</text>
+    <text x="184" y="858" text-anchor="middle" font-family="${SERIF}" font-size="10.5" fill="${MUTED}" letter-spacing="2.4">PROFILE</text>
+    ${site ? `<text x="184" y="888" text-anchor="middle" font-family="${MONO}" font-size="10.5" fill="#93aecb">${esc(site)}</text>` : ""}
+    <text x="184" y="912" text-anchor="middle" font-family="${MONO}" font-size="10.5" fill="#6d8bab">${esc(frDate(today))}</text>
 
     <circle cx="184" cy="1012" r="74" fill="url(#lantern)"/>
     <g transform="translate(184,1018)" stroke="${GOLD}" stroke-opacity="0.75" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
@@ -708,8 +710,8 @@ function renderCard(data, cfg) {
     <!-- panneau contributions -->
     ${frame(heat)}
     <path d="M${heat.x + 28} 652 h6 v-9 h4 v9 h6" fill="none" stroke="${CYAN}" stroke-opacity="0.7" stroke-width="1.3"/>
-    <text x="${heat.x + 50}" y="654" font-family="${SERIF}" font-size="11" fill="${INK_SOFT}" letter-spacing="2.2">CONTRIBUTIONS</text>
-    <text x="${heat.x + heat.w - 28}" y="654" text-anchor="end" font-family="${SERIF}" font-size="10" fill="${MUTED}">${new Intl.NumberFormat("fr-FR").format(data.commits)} contributions · 12 derniers mois</text>
+    <text x="${heat.x + 50}" y="654" font-family="${SERIF}" font-size="11.5" fill="${INK_SOFT}" letter-spacing="2.1">CONTRIBUTIONS</text>
+    <text x="${heat.x + heat.w - 28}" y="654" text-anchor="end" font-family="${SERIF}" font-size="10.5" fill="${MUTED}">${new Intl.NumberFormat("fr-FR").format(data.commits)} contributions · 12 derniers mois</text>
     ${monthCells}
     ${weekdays}
     ${cells}
@@ -717,10 +719,10 @@ function renderCard(data, cfg) {
 
     <!-- panneau langages -->
     ${frame(langPanel)}
-    <text x="${langPanel.x + 28}" y="${langPanel.y + 34}" font-family="${SERIF}" font-size="11" fill="${INK_SOFT}" letter-spacing="2.2">${esc(labels.langs.toUpperCase())}</text>
+    <text x="${langPanel.x + 28}" y="${langPanel.y + 34}" font-family="${SERIF}" font-size="11.5" fill="${INK_SOFT}" letter-spacing="2.1">${esc(labels.langs.toUpperCase())}</text>
     ${langBar}
     ${legend}
-    <text x="${langPanel.x + langPanel.w - 28}" y="${langPanel.y + 34}" text-anchor="end" font-family="${SERIF}" font-size="10" fill="${MUTED}">${data.languages.count} langages</text>
+    <text x="${langPanel.x + langPanel.w - 28}" y="${langPanel.y + 34}" text-anchor="end" font-family="${SERIF}" font-size="10.5" fill="${MUTED}">${data.languages.count} langages</text>
 
     <!-- bas de carte -->
     <path d="M360 1092 H840" stroke="${LINE}" stroke-opacity="0.8"/>
@@ -765,6 +767,18 @@ function renderPill(link) {
   <g transform="translate(27,23)" fill="none" stroke="#bfe2ff" stroke-opacity="0.85" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${icon(slug)}</g>
   <text x="46" y="28" font-family="${SERIF}" font-size="15" font-weight="500" fill="#e9f3ff" letter-spacing="0.4">${esc(label)}</text>
   <text x="${width - 22}" y="28.5" text-anchor="end" font-family="${SERIF}" font-size="13" fill="#6f93b8">↗</text>
+</svg>
+`;
+}
+
+function renderDivider(width = 260) {
+  const middle = width / 2;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="12" viewBox="0 0 ${width} 12">
+  <path d="M18 6 H${middle - 12}" stroke="#3d6a92" stroke-opacity="0.75"/>
+  <path d="M${middle + 12} 6 H${width - 18}" stroke="#3d6a92" stroke-opacity="0.75"/>
+  <path d="M${middle} 1.5 l4.5 4.5 l-4.5 4.5 l-4.5 -4.5 z" fill="#7fd7ff" fill-opacity="0.7"/>
+  <circle cx="18" cy="6" r="1.4" fill="#7fd7ff" fill-opacity="0.55"/>
+  <circle cx="${width - 18}" cy="6" r="1.4" fill="#7fd7ff" fill-opacity="0.55"/>
 </svg>
 `;
 }
@@ -845,6 +859,8 @@ async function main() {
 
   const cardPath = args.out || path.join(assets, "card.svg");
   fs.writeFileSync(cardPath, renderCard(data, cfg), "utf8");
+
+  fs.writeFileSync(path.join(assets, "divider.svg"), renderDivider(), "utf8");
 
   const pills = [];
   for (const link of cfg.links) {

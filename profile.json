@@ -3,22 +3,44 @@
   "tagline": "The lost developer",
   "badgeText": "THE LOST DEVELOPER",
   "intro": "Exploring ideas, one project at a time.",
-  "focus": ["Design systems", "Developer tooling", "Game interfaces"],
+  "focus": [
+    "Design systems",
+    "Developer tooling",
+    "Game interfaces"
+  ],
   "site": "https://github.com/SaruTeki",
   "links": [
-    { "label": "Website", "url": "https://github.com/SaruTeki", "icon": "site" },
-    { "label": "Discord", "url": "https://discord.com/users/282203638540009482", "icon": "discord" },
-    { "label": "YouTube", "url": "https://www.youtube.com/channel/UCVpK9dEJY-ofXRN8BEyGGTw", "icon": "youtube" },
-    { "label": "Steam", "url": "https://steamcommunity.com/profiles/76561198437413838", "icon": "steam" },
-    { "label": "GitHub", "url": "https://github.com/SaruTeki", "icon": "github" }
+    {
+      "label": "Website",
+      "url": "https://github.com/SaruTeki",
+      "icon": "site"
+    },
+    {
+      "label": "Discord",
+      "url": "https://discord.com/users/282203638540009482",
+      "icon": "discord"
+    },
+    {
+      "label": "YouTube",
+      "url": "https://www.youtube.com/channel/UCVpK9dEJY-ofXRN8BEyGGTw",
+      "icon": "youtube"
+    },
+    {
+      "label": "Steam",
+      "url": "https://steamcommunity.com/profiles/76561198437413838",
+      "icon": "steam"
+    },
+    {
+      "label": "GitHub",
+      "url": "https://github.com/SaruTeki",
+      "icon": "github"
+    }
   ],
   "labels": {
     "commits": "Contributions",
     "last30": "30 derniers jours",
     "repos": "Dépôts publics",
-    "private": "privés",
     "langs": "Langages",
-    "weeks": "52 dernières semaines",
     "other": "Autres"
   }
 }

@@ -21,7 +21,7 @@ pseudo et qu'il est **public**.
 ```
 README.md
 profile.json
-assets/            (card.svg, art-head.webp, pill-*.svg)
+assets/            (card.svg, divider.svg, art-head.webp, pill-*.svg)
 scripts/generate.mjs
 scripts/environment.mjs
 scripts/halftone.py       (optionnel, pour un art en pointillé)
@@ -43,7 +43,7 @@ Ouvre `profile.json` :
 | `focus` | 3 centres d'intérêt |
 | `site` | adresse affichée dans la colonne de gauche |
 | `links` | boutons du bas : `label`, `url`, `icon` |
-| `labels` | textes des statistiques |
+| `labels` | textes des statistiques (`commits`, `last30`, `repos`, `langs`, `other`) |
 
 `icon` accepte `site`, `discord`, `youtube`, `steam`, `github`.
 
@@ -85,7 +85,7 @@ Ouvre `preview.html` dans le navigateur.
 
 ## 6. Automatiser
 
-`.github/workflows/card.yml` régénère la carte à chaque `push` et chaque nuit.
+`.github/workflows/card.yml` régénère la carte à chaque `push` et deux fois par jour.
 
 Dans le dépôt : **Settings → Actions → General → Workflow permissions**
 → **Read and write permissions** → **Save**.

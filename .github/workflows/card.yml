@@ -5,14 +5,20 @@ on:
     branches: [main]
   schedule:
     - cron: "17 4 * * *"
+    - cron: "17 16 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: card
+  cancel-in-progress: true
+
 jobs:
   card:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
