@@ -1,11 +1,11 @@
 # Carte de profil GitHub
 
-Une bannière de profil complète : emblème, grand nom serif, panneaux
-(statistiques, contributions, langages), colonne de gauche et boutons de liens.
-Style royaume de nuit : indigo, lumière de glace, or de lanterne.
+Une bannière de profil complète : emblème lumineux, grand nom serif, panneaux
+gravés (statistiques, contributions, langages), colonne de gauche et boutons de liens.
+Style royaume souterrain : voûte de pierre, ville gothique, brume, lune, flore luisante.
 
 Tout est généré en SVG par des scripts sans dépendance (Node pour la carte,
-Python pour l'art). La carte mesure 1200 × 1180.
+Python pour l'art optionnel). La carte mesure 1200 × 1180.
 
 ## 1. Créer le dépôt spécial
 
@@ -21,9 +21,10 @@ pseudo et qu'il est **public**.
 ```
 README.md
 profile.json
-assets/            (card.svg, art-dots.svg, art-head.webp, pill-*.svg)
+assets/            (card.svg, art-head.webp, pill-*.svg)
 scripts/generate.mjs
-scripts/halftone.py
+scripts/environment.mjs
+scripts/halftone.py       (optionnel, pour un art en pointillé)
 .github/workflows/card.yml
 ```
 
@@ -49,31 +50,28 @@ Ouvre `profile.json` :
 La pile technique et les langages viennent de **tes vrais dépôts**. Les
 statistiques viennent de l'API GitHub : aucune valeur n'est inventée.
 
-## 4. Mettre ton image en pointillé (emblème)
+## 4. Le décor et l'emblème
 
-```bash
-python scripts/halftone.py assets/art-head.webp -o assets/art-dots.svg
-```
+Le décor est dans `scripts/environment.mjs` :
 
-| Option | Effet |
+| Fonction | Rôle |
 | --- | --- |
-| `--edges` | suit les contours |
-| `--blur 1.0` | flou avant les contours |
-| `--cols 52` | points par ligne |
-| `--spacing 7` | espacement (pixels SVG) |
-| `--max-radius 3.6` | taille du plus gros point |
-| `--crop 0.11,0.06,0.82,0.86` | cadrage |
-| `--twinkle` | scintillement (animation SVG) |
+| `ceiling` / `roots` | voûte de pierre et racines |
+| `city` / `bridge` | tours gothiques, remparts et aqueduc |
+| `ridge` | crêtes lointaines et collines |
+| `foreground` / `flora` | rochers, champignons et lueurs |
+| `renderEnvironment` | assemble la scène, lune, faisceaux et brume |
 
-Commande utilisée :
+L'emblème est un tracé vectoriel original (`maskPath` dans `generate.mjs`),
+rempli d'un motif de points, avec un contour de glace et deux yeux.
+
+`scripts/halftone.py` reste disponible pour produire un art en pointillé à partir
+d'une image ; la carte ne l'utilise pas :
 
 ```bash
-python scripts/halftone.py assets/art-head.webp -o assets/art-dots.svg \
-  --twinkle --edges --blur 1.0 --cols 52 --spacing 7 --max-radius 3.6 \
-  --gamma 0.8 --min 0.14 --contrast 1.7 --crop 0.11,0.06,0.82,0.86
+python scripts/halftone.py assets/art-head.webp -o art.svg \
+  --edges --blur 1.0 --cols 52 --spacing 7 --max-radius 3.6 --twinkle
 ```
-
-La carte lit la taille du fragment et place l'emblème seule.
 
 ## 5. Générer la carte en local
 
@@ -98,7 +96,8 @@ Dans le dépôt : **Settings → Actions → General → Workflow permissions**
   de `scripts/generate.mjs`.
 - Typographie : `SERIF` (Palatino, Book Antiqua, Georgia) pour les textes,
   `MONO` pour les données techniques.
-- Fond : ciel dégradé, lune, silhouettes de tours, poussière animée.
+- Panneaux : coins coupés, filet intérieur, clous d'angle (`frame`).
+- Fond : voûte, lune, ville, brume animée, poussière, vignette.
 
 ## Notes
 

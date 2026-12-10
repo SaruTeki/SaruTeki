@@ -11,6 +11,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { renderEnvironment } from "./environment.mjs";
+
 const ROOT = path.resolve(import.meta.dirname, "..");
 const CARD_W = 1200;
 const CARD_H = 1180;
@@ -289,19 +291,6 @@ function demoData(cfg) {
 
 /* --------------------------------- art / svg ------------------------------ */
 
-/** Pointillé généré par scripts/halftone.py (fragment SVG), sinon vide. */
-function readDots() {
-  const file = path.join(ROOT, "assets", "art-dots.svg");
-  if (!fs.existsSync(file)) return "";
-  return fs.readFileSync(file, "utf8").trim();
-}
-
-function dotsSize(fragment) {
-  const match = fragment.match(/<g[^>]*width="([\d.]+)"[^>]*height="([\d.]+)"/);
-  if (!match) return { width: 364, height: 357 };
-  return { width: Number(match[1]), height: Number(match[2]) };
-}
-
 const ICONS = {
   site: `<circle cx="0" cy="0" r="7"/><path d="M-7 0h14M0 -7c3 2 3 12 0 14M0 -7c-3 2 -3 12 0 14"/>`,
   discord: `<path d="M-8 -5h16a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-7l-5 4v-4h-4a2 2 0 0 1 -2 -2v-7a2 2 0 0 1 2 -2z"/><circle cx="-3.5" cy="1.5" r="1.2"/><circle cx="3.5" cy="1.5" r="1.2"/>`,
@@ -314,7 +303,32 @@ function icon(slug) {
   return ICONS[slug] ?? ICONS.site;
 }
 
-function renderCard(data, cfg, dots) {
+const chamferPath = (x, y, w, h, c) =>
+  `M${n(x + c)} ${n(y)} H${n(x + w - c)} L${n(x + w)} ${n(y + c)} V${n(y + h - c)} L${n(x + w - c)} ${n(y + h)} H${n(x + c)} L${n(x)} ${n(y + h - c)} V${n(y + c)} Z`;
+
+/** Cadre gravé : coins coupés, filet intérieur, liseré et clous d'angle. */
+function frame(box, { cut = 26, rule = 22 } = {}) {
+  const { x, y, w, h } = box;
+  const studs = [
+    [x + cut, y],
+    [x + w - cut, y],
+    [x + cut, y + h],
+    [x + w - cut, y + h],
+  ]
+    .map(
+      ([cx, cy]) =>
+        `<path d="M${n(cx)} ${n(cy - 3.2)} l3.2 3.2 l-3.2 3.2 l-3.2 -3.2 z" fill="${CYAN}" fill-opacity="0.5"/>`,
+    )
+    .join("");
+  return `
+    <path d="${chamferPath(x, y, w, h, cut)}" fill="url(#panel)" stroke="#31547a" stroke-opacity="0.85"/>
+    <path d="${chamferPath(x + 8, y + 8, w - 16, h - 16, cut - 6)}" fill="none" stroke="#2a4a6c" stroke-opacity="0.55"/>
+    <path d="M${x + 30} ${y + rule} H${x + w - 30}" stroke="#3d6a92" stroke-opacity="0.45"/>
+    <path d="M${x + w / 2} ${n(y + rule - 3.8)} l3.8 3.8 l-3.8 3.8 l-3.8 -3.8 z" fill="${CYAN}" fill-opacity="0.45"/>
+    ${studs}`;
+}
+
+function renderCard(data, cfg) {
   const labels = cfg.labels;
   const tagline = (cfg.tagline || "THE LOST DEVELOPER").toUpperCase();
   const intro = cfg.intro || "Exploring ideas, one project at a time.";
@@ -323,16 +337,52 @@ function renderCard(data, cfg, dots) {
   const today = new Date(`${dayKey(new Date())}T00:00:00Z`);
 
   /* --- en-tête : emblème + nom --- */
-  const artSize = dotsSize(dots);
-  const emblem = 178;
-  const artScale = emblem / artSize.width;
-  const artWidth = artSize.width * artScale;
-  const artHeight = artSize.height * artScale;
   const emblemCx = 172;
-  const emblemCy = 198;
-  const artMarkup = dots
-    ? `<g transform="translate(${n(emblemCx - artWidth / 2)},${n(emblemCy - artHeight / 2)}) scale(${n(artScale)})">${dots}</g>`
-    : "";
+  const emblemCy = 194;
+  const tickRing = Array.from({ length: 60 }, (_, index) => {
+    const angle = (index / 60) * Math.PI * 2;
+    const inner = index % 5 === 0 ? 106 : 111;
+    const x1 = emblemCx + Math.cos(angle) * inner;
+    const y1 = emblemCy + Math.sin(angle) * inner;
+    const x2 = emblemCx + Math.cos(angle) * 118;
+    const y2 = emblemCy + Math.sin(angle) * 118;
+    return `<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}" stroke="${CYAN}" stroke-opacity="${index % 5 === 0 ? 0.4 : 0.18}" stroke-width="1"/>`;
+  }).join("");
+  const emblemStuds = [
+    [emblemCx, emblemCy - 118],
+    [emblemCx + 118, emblemCy],
+    [emblemCx, emblemCy + 118],
+    [emblemCx - 118, emblemCy],
+  ]
+    .map(
+      ([cx, cy]) =>
+        `<path d="M${n(cx)} ${n(cy - 5)} l5 5 l-5 5 l-5 -5 z" fill="${CYAN}" fill-opacity="0.85"/>`,
+    )
+    .join("");
+  const maskPath = `M0 96
+    C-26 94 -42 82 -48 64
+    C-53 46 -55 26 -54 8
+    C-54 -2 -51 -12 -45 -20
+    C-56 -34 -68 -62 -60 -82
+    L-57 -90
+    C-48 -72 -42 -56 -40 -44
+    C-30 -50 -16 -54 0 -54
+    C16 -54 30 -50 40 -44
+    C42 -56 48 -72 57 -90
+    L60 -82
+    C68 -62 56 -34 45 -20
+    C51 -12 54 -2 54 8
+    C55 26 53 46 48 64
+    C42 82 26 94 0 96 Z`;
+  const maskTransform = `translate(${emblemCx},${emblemCy})`;
+  const eyes = [-23, 23]
+    .map(
+      (x) =>
+        `<ellipse cx="${x}" cy="36" rx="12.5" ry="16" transform="rotate(${x < 0 ? -7 : 7} ${x} 36)" fill="#03080f" stroke="#a8dcff" stroke-opacity="0.65" stroke-width="1.2"/>
+         <ellipse cx="${x}" cy="40" rx="6" ry="8" fill="#7fd7ff" opacity="0.18"/>`,
+    )
+    .join("");
+
 
   /* --- statistiques --- */
   const statY = 452;
@@ -349,12 +399,12 @@ function renderCard(data, cfg, dots) {
       return `
     <g transform="translate(${n(cx)},${statY + 52})" fill="none" stroke="${CYAN}" stroke-opacity="0.65" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${
       stat.icon === "calendar"
-        ? `<rect x="-7" y="-6" width="14" height="13" rx="2"/><path d="M-7 -2h14M-3 -9v4M3 -9v4"/>`
+        ? `<rect x="-8" y="-7" width="16" height="15" rx="2"/><path d="M-8 -2h16M-4 -10v5M4 -10v5"/>`
         : stat.icon === "book"
-          ? `<path d="M-7 -7h10a3 3 0 0 1 3 3v11h-10a3 3 0 0 1 -3 -3z"/><path d="M-7 4h13"/>`
+          ? `<path d="M-8 -8h10a4 4 0 0 1 4 4v12h-10a4 4 0 0 1 -4 -4z"/><path d="M-2 -8v14"/>`
           : stat.icon === "code"
-            ? `<path d="M-3 -6l-6 6l6 6M3 -6l6 6l-6 6"/>`
-            : `<circle cx="0" cy="0" r="3"/><circle cx="9" cy="-7" r="2.4"/><circle cx="9" cy="7" r="2.4"/><path d="M2.6 -1.4l4.2 -4M2.6 1.4l4.2 4"/>`
+            ? `<path d="M-3 -7l-7 7l7 7M3 -7l7 7l-7 7"/>`
+            : `<path d="M-8 8v-9M0 8v-15M8 8v-6"/><path d="M-10 8h20"/>`
     }</g>
     <text x="${n(cx)}" y="${statY + 96}" text-anchor="middle" font-family="${SERIF}" font-size="34" font-weight="600" fill="${INK}" letter-spacing="0.5">${esc(new Intl.NumberFormat("fr-FR").format(stat.value))}</text>
     <text x="${n(cx)}" y="${statY + 120}" text-anchor="middle" font-family="${SERIF}" font-size="9.5" fill="${MUTED}" letter-spacing="1.8">${esc(stat.label.toUpperCase())}</text>`;
@@ -501,34 +551,6 @@ function renderCard(data, cfg, dots) {
     return `<circle cx="${x}" cy="${y}" r="${radius}" fill="#d8ecff" opacity="${opacity}">${twinkle}</circle>`;
   }).join("");
 
-  /* --- ciel de fond --- */
-  const skylineFar = (() => {
-    let d = `M0 372`;
-    for (let x = 0; x <= CARD_W; x += 22) {
-      const height = 26 + Math.abs(Math.sin(x * 0.031)) * 74 + Math.abs(Math.cos(x * 0.009)) * 34;
-      d += ` L${x} ${n(372 - height)}`;
-    }
-    return `${d} L${CARD_W} 440 L0 440 Z`;
-  })();
-
-  const skylineNear = (() => {
-    let d = `M0 430`;
-    for (let x = 0; x <= CARD_W; x += 30) {
-      const height = 10 + Math.abs(Math.sin(x * 0.021 + 1.7)) * 42 + Math.abs(Math.cos(x * 0.013)) * 22;
-      d += ` L${x} ${n(430 - height)}`;
-    }
-    return `${d} L${CARD_W} 470 L0 470 Z`;
-  })();
-
-  const spires = [812, 872, 936, 1006, 1072, 1128]
-    .map((x, index) => {
-      const height = 70 + ((index * 37) % 60);
-      const base = 372;
-      return `<path d="M${x} ${base} L${x + 7} ${base - height} L${x + 14} ${base} Z" fill="#071223" opacity="0.9"/>
-      <circle cx="${x + 7}" cy="${base - height + 4}" r="2" fill="${CYAN}" opacity="0.35"/>`;
-    })
-    .join("");
-
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_W}" height="${CARD_H}" viewBox="0 0 ${CARD_W} ${CARD_H}" role="img" aria-label="Profil de ${esc(data.login)}">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0.2" y2="1">
@@ -556,6 +578,16 @@ function renderCard(data, cfg, dots) {
       <stop offset="0.7" stop-color="#7fa8cf" stop-opacity="0.12"/>
       <stop offset="1" stop-color="#7fa8cf" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="mask-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#7fd7ff" stop-opacity="0.16"/>
+      <stop offset="0.6" stop-color="#4f9ed6" stop-opacity="0.07"/>
+      <stop offset="1" stop-color="#2b5a9c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="0.5" cy="0.42" r="0.78">
+      <stop offset="0" stop-color="#04080f" stop-opacity="0"/>
+      <stop offset="0.66" stop-color="#04080f" stop-opacity="0"/>
+      <stop offset="1" stop-color="#04080f" stop-opacity="0.55"/>
+    </radialGradient>
     <radialGradient id="lantern" cx="0.5" cy="0.5" r="0.5">
       <stop offset="0" stop-color="#f2d49b" stop-opacity="0.26"/>
       <stop offset="1" stop-color="#f2d49b" stop-opacity="0"/>
@@ -571,8 +603,8 @@ function renderCard(data, cfg, dots) {
     </linearGradient>
     <linearGradient id="art-fade-grad" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#fff" stop-opacity="1"/>
-      <stop offset="0.92" stop-color="#fff" stop-opacity="1"/>
-      <stop offset="1" stop-color="#fff" stop-opacity="0.35"/>
+      <stop offset="0.97" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0.4"/>
     </linearGradient>
     <mask id="art-fade" maskContentUnits="objectBoundingBox">
       <rect x="0" y="0" width="1" height="1" fill="url(#art-fade-grad)"/>
@@ -580,6 +612,16 @@ function renderCard(data, cfg, dots) {
     <filter id="soft-glow" x="-40%" y="-40%" width="180%" height="180%">
       <feGaussianBlur stdDeviation="9"/>
     </filter>
+    <filter id="fog" x="-30%" y="-120%" width="160%" height="340%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <pattern id="stipple" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="3.5" cy="3.5" r="0.85" fill="#9fd0ee" opacity="0.3"/>
+    </pattern>
+    <linearGradient id="mask-fill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#10233a"/>
+      <stop offset="1" stop-color="#050c16"/>
+    </linearGradient>
     <clipPath id="card-clip">
       <rect x="0" y="0" width="${CARD_W}" height="${CARD_H}" rx="6"/>
     </clipPath>
@@ -588,24 +630,24 @@ function renderCard(data, cfg, dots) {
   <g clip-path="url(#card-clip)">
     <rect x="0" y="0" width="${CARD_W}" height="${CARD_H}" fill="url(#bg)"/>
 
-    <!-- ciel -->
-    <circle cx="1012" cy="126" r="104" fill="url(#moon)" opacity="0.8"/>
-    <circle cx="1012" cy="126" r="38" fill="#e8f2ff" opacity="0.82"/>
-    <circle cx="1012" cy="126" r="38" fill="#ffffff" opacity="0.14" filter="url(#soft-glow)"/>
-    <path d="${skylineNear}" fill="#060f1d"/>
-    ${spires}
-    <path d="${skylineFar}" fill="#081426"/>
-    <rect x="0" y="300" width="${CARD_W}" height="220" fill="url(#fade)" opacity="0.85"/>
-    <circle cx="172" cy="196" r="180" fill="url(#halo)"/>
-    <circle cx="700" cy="150" r="330" fill="url(#halo)" opacity="0.55"/>
+    <!-- décor : royaume souterrain -->
+    ${renderEnvironment()}
+    <circle cx="700" cy="180" r="330" fill="url(#halo)" opacity="0.4"/>
 
     <!-- emblème -->
-    <circle cx="${emblemCx}" cy="${emblemCy}" r="106" fill="#050e1c" opacity="0.78"/>
-    <circle cx="${emblemCx}" cy="${emblemCy}" r="106" fill="none" stroke="#6f9cc8" stroke-opacity="0.6"/>
-    <circle cx="${emblemCx}" cy="${emblemCy}" r="97" fill="none" stroke="#2b4a6c"/>
-    <g mask="url(#art-fade)">${artMarkup}</g>
-    <path d="M${emblemCx} 86 l5 5 l-5 5 l-5 -5 z" fill="${CYAN}" fill-opacity="0.8"/>
-    <path d="M${emblemCx} 310 l5 -5 l-5 -5 l-5 5 z" fill="${CYAN}" fill-opacity="0.8"/>
+    <circle cx="${emblemCx}" cy="${emblemCy}" r="152" fill="url(#halo)" opacity="0.6"/>
+    <circle cx="${emblemCx}" cy="${emblemCy}" r="120" fill="#040c18" opacity="0.9"/>
+    <circle cx="${emblemCx}" cy="${emblemCy}" r="96" fill="url(#mask-glow)"/>
+    ${tickRing}
+    <circle cx="${emblemCx}" cy="${emblemCy}" r="118" fill="none" stroke="#79a9d4" stroke-opacity="0.6"/>
+    <circle cx="${emblemCx}" cy="${emblemCy}" r="104" fill="none" stroke="#22405e"/>
+
+    <path d="${maskPath}" transform="${maskTransform}" fill="url(#mask-fill)"/>
+    <path d="${maskPath}" transform="${maskTransform}" fill="url(#stipple)"/>
+    <path d="${maskPath}" transform="${maskTransform}" fill="none" stroke="#7fd7ff" stroke-opacity="0.45" stroke-width="8" filter="url(#soft-glow)"/>
+    <path d="${maskPath}" transform="${maskTransform}" fill="none" stroke="#cfebff" stroke-width="2"/>
+    <g transform="${maskTransform}">${eyes}</g>
+    ${emblemStuds}
 
     <!-- nom -->
     <text x="700" y="212" text-anchor="middle" font-family="${SERIF}" font-size="${data.login.length > 10 ? 72 : data.login.length > 8 ? 84 : 98}" font-weight="500" fill="${CYAN}" opacity="0.3" filter="url(#soft-glow)" letter-spacing="2">${esc(data.login)}</text>
@@ -652,27 +694,45 @@ function renderCard(data, cfg, dots) {
       <path d="M-8 5 h16"/>
     </g>
 
+    <!-- montants de la colonne -->
+    <path d="M40 372 V1104" stroke="#24405f" stroke-opacity="0.5"/>
+    <path d="M328 372 V1104" stroke="#24405f" stroke-opacity="0.5"/>
+    <g fill="${CYAN}" fill-opacity="0.35">
+      <path d="M40 366 l4 4 l-4 4 l-4 -4 z"/>
+      <path d="M328 366 l4 4 l-4 4 l-4 -4 z"/>
+      <path d="M40 1104 l4 4 l-4 4 l-4 -4 z"/>
+      <path d="M328 1104 l4 4 l-4 4 l-4 -4 z"/>
+    </g>
+
+    <!-- colonne gravée -->
+    <path d="M336 468 V1046" stroke="${LINE}" stroke-opacity="0.45"/>
+    <g fill="${CYAN}" fill-opacity="0.4">
+      <path d="M336 520 l4 4 l-4 4 l-4 -4 z"/>
+      <path d="M336 752 l4 4 l-4 4 l-4 -4 z"/>
+      <path d="M336 984 l4 4 l-4 4 l-4 -4 z"/>
+    </g>
+
     <!-- panneau statistiques -->
-    <rect x="${statBox.x}" y="${statBox.y}" width="${statBox.w}" height="${statBox.h}" rx="14" fill="url(#panel)" stroke="${LINE}"/>
+    ${frame(statBox)}
     ${statRules}
     ${stats}
 
     <!-- panneau contributions -->
-    <rect x="${heat.x}" y="${heat.y}" width="${heat.w}" height="${heat.h}" rx="14" fill="url(#panel)" stroke="${LINE}"/>
-    <path d="M${heat.x + 28} 656 h6 v-10 h4 v10 h6" fill="none" stroke="${CYAN}" stroke-opacity="0.7" stroke-width="1.3"/>
-    <text x="${heat.x + 50}" y="662" font-family="${SERIF}" font-size="11" fill="${INK_SOFT}" letter-spacing="2.2">CONTRIBUTIONS</text>
-    <text x="${heat.x + heat.w - 28}" y="662" text-anchor="end" font-family="${SERIF}" font-size="10" fill="${MUTED}">${new Intl.NumberFormat("fr-FR").format(data.commits)} contributions · 12 derniers mois</text>
+    ${frame(heat)}
+    <path d="M${heat.x + 28} 652 h6 v-9 h4 v9 h6" fill="none" stroke="${CYAN}" stroke-opacity="0.7" stroke-width="1.3"/>
+    <text x="${heat.x + 50}" y="654" font-family="${SERIF}" font-size="11" fill="${INK_SOFT}" letter-spacing="2.2">CONTRIBUTIONS</text>
+    <text x="${heat.x + heat.w - 28}" y="654" text-anchor="end" font-family="${SERIF}" font-size="10" fill="${MUTED}">${new Intl.NumberFormat("fr-FR").format(data.commits)} contributions · 12 derniers mois</text>
     ${monthCells}
     ${weekdays}
     ${cells}
     ${heatLegend}
 
     <!-- panneau langages -->
-    <rect x="${langPanel.x}" y="${langPanel.y}" width="${langPanel.w}" height="${langPanel.h}" rx="14" fill="url(#panel)" stroke="${LINE}"/>
-    <text x="${langPanel.x + 28}" y="${langPanel.y + 26}" font-family="${SERIF}" font-size="11" fill="${INK_SOFT}" letter-spacing="2.2">${esc(labels.langs.toUpperCase())}</text>
+    ${frame(langPanel)}
+    <text x="${langPanel.x + 28}" y="${langPanel.y + 34}" font-family="${SERIF}" font-size="11" fill="${INK_SOFT}" letter-spacing="2.2">${esc(labels.langs.toUpperCase())}</text>
     ${langBar}
     ${legend}
-    <text x="${langPanel.x + langPanel.w - 28}" y="${langPanel.y + 26}" text-anchor="end" font-family="${SERIF}" font-size="10" fill="${MUTED}">${data.languages.count} langages</text>
+    <text x="${langPanel.x + langPanel.w - 28}" y="${langPanel.y + 34}" text-anchor="end" font-family="${SERIF}" font-size="10" fill="${MUTED}">${data.languages.count} langages</text>
 
     <!-- bas de carte -->
     <path d="M360 1092 H840" stroke="${LINE}" stroke-opacity="0.8"/>
@@ -788,7 +848,7 @@ async function main() {
   fs.mkdirSync(assets, { recursive: true });
 
   const cardPath = args.out || path.join(assets, "card.svg");
-  fs.writeFileSync(cardPath, renderCard(data, cfg, readDots()), "utf8");
+  fs.writeFileSync(cardPath, renderCard(data, cfg), "utf8");
 
   const pills = [];
   for (const link of cfg.links) {
