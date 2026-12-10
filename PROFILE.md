@@ -6,19 +6,19 @@ Ces réglages se font sur github.com, pas dans ce dépôt. Copie-colle les texte
 
 Settings → Public profile → **Bio** (160 caractères maximum).
 
-Version courte (105 caractères) :
+Version courte (111 caractères) :
 
 ```
 The Lost Developer. I build small, careful tools: Discord plugins, offline transcription, game-like interfaces.
 ```
 
-Version complète (130 caractères) :
+Version complète (132 caractères) :
 
 ```
 The Lost Developer. I build small, careful tools: Discord plugins, offline transcription, game-like interfaces. TypeScript & Python.
 ```
 
-Version directe (118 caractères) :
+Version directe (114 caractères) :
 
 ```
 The Lost Developer — building small, careful tools for Discord, Windows and games. TypeScript, Python, PowerShell.
