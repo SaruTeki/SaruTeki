@@ -19,11 +19,11 @@ function icon(slug) {
 /* Rangée compacte : les cinq boutons doivent tenir sur une seule ligne
    dans la colonne du README, même sur un écran moyen. */
 const PILL_HEIGHT = 38;
-const LABEL_SIZE = 13.5;
-const CHAR_W = 6.7;
+const LABEL_SIZE = 12;
+const CHAR_W = 7.5;
 
 function pillWidth(label) {
-  return Math.round(31 + label.length * CHAR_W + 31);
+  return Math.round(26 + label.length * CHAR_W + 22);
 }
 
 export function renderPill(link) {
@@ -40,9 +40,9 @@ export function renderPill(link) {
   </defs>
   <rect x="0.5" y="0.5" width="${width - 1}" height="${h - 1}" rx="${h / 2}" fill="url(#pill-bg)" stroke="#2f5175"/>
   <rect x="0.5" y="0.5" width="${width - 1}" height="${h - 1}" rx="${h / 2}" fill="none" stroke="#7fd7ff" stroke-opacity="0.12"/>
-  <g transform="translate(20,${h / 2}) scale(0.8)" fill="none" stroke="#bfe2ff" stroke-opacity="0.85" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">${icon(slug)}</g>
-  <text x="31" y="${h / 2 + 4.9}" font-family="${SERIF}" font-size="${LABEL_SIZE}" font-weight="500" fill="#e9f3ff" letter-spacing="0.3">${esc(label)}</text>
-  <text x="${width - 14}" y="${h / 2 + 4.4}" text-anchor="end" font-family="${SERIF}" font-size="11" fill="#6f93b8">↗</text>
+  <g transform="translate(17,${h / 2}) scale(0.78)" fill="none" stroke="#bfe2ff" stroke-opacity="0.85" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">${icon(slug)}</g>
+  <text x="26" y="${h / 2 + 4.4}" font-family="${SERIF}" font-size="${LABEL_SIZE}" font-weight="500" fill="#e9f3ff" letter-spacing="0.3">${esc(label)}</text>
+  <text x="${width - 11}" y="${h / 2 + 4.2}" text-anchor="end" font-family="${SERIF}" font-size="10" fill="#6f93b8">↗</text>
 </svg>
 `;
 }
