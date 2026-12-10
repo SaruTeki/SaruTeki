@@ -20,6 +20,7 @@ pseudo et qu'il est **public**.
 
 ```
 README.md
+PROFILE.md        (bio, dépôts épinglés, liens sociaux à coller sur GitHub)
 profile.json
 assets/            (card.svg, divider.svg, art-head.webp, pill-*.svg)
 scripts/generate.mjs      (commande)
@@ -94,7 +95,8 @@ node scripts/check.mjs
 ```
 
 Le script contrôle la structure du SVG, les références `url(#…)`, la somme des
-pourcentages et les liens du profil. L'Action l'exécute avant chaque publication.
+pourcentages, la présence des images du README et les liens du profil. L'Action
+l'exécute avant chaque publication.
 
 ## 7. Automatiser
 

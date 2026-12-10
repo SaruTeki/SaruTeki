@@ -31,6 +31,18 @@ if (pcts.length) {
   if (Math.abs(sum - 100) > 0.3) errors.push(`somme des langages : ${sum.toFixed(1)} %`);
 }
 
+const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
+const refs = [...new Set([...readme.matchAll(/src="(assets\/[^"]+)"/g)].map((match) => match[1]))];
+if (!refs.length) errors.push("README sans image");
+for (const ref of refs) {
+  const file = path.join(ROOT, ref);
+  if (!fs.existsSync(file)) {
+    errors.push(`image absente : ${ref}`);
+    continue;
+  }
+  if (!fs.readFileSync(file, "utf8").startsWith("<svg")) errors.push(`${ref} n'est pas un SVG`);
+}
+
 const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, "profile.json"), "utf8"));
 for (const link of cfg.links) {
   try {
@@ -41,7 +53,7 @@ for (const link of cfg.links) {
     if (res.status === 404 || res.status === 410) errors.push(`${link.label} : ${res.status}`);
     else if (res.status >= 400) warnings.push(`${link.label} : ${res.status} (blocage possible)`);
   } catch (error) {
-    warnings.push(`${link.label} : ${error.message}`);
+    errors.push(`${link.label} : ${error.message}`);
   }
 }
 
@@ -51,5 +63,5 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(
-  `carte valide : ${ids.size} identifiants, ${pcts.length} langages, ${cfg.links.length} liens`,
+  `carte valide : ${ids.size} identifiants, ${pcts.length} langages, ${refs.length} images, ${cfg.links.length} liens`,
 );

@@ -60,7 +60,11 @@ async function main() {
   const cardPath = args.out || path.join(assets, "card.svg");
   fs.writeFileSync(cardPath, renderCard(data, cfg), "utf8");
 
-  fs.writeFileSync(path.join(assets, "divider.svg"), renderDivider(), "utf8");
+  const dividerPath = path.join(assets, "divider.svg");
+  const divider = renderDivider();
+  if (!fs.existsSync(dividerPath) || fs.readFileSync(dividerPath, "utf8") !== divider) {
+    fs.writeFileSync(dividerPath, divider, "utf8");
+  }
 
   const pills = [];
   for (const link of cfg.links) {
