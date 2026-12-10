@@ -1,0 +1,19 @@
+{
+  "login": "SaruTeki",
+  "badge": "ONLY",
+  "links": [
+    { "label": "Site", "url": "https://github.com/SaruTeki" },
+    { "label": "Discord", "url": "https://discord.gg/exemple" },
+    { "label": "YouTube", "url": "https://youtube.com/@exemple" },
+    { "label": "Steam", "url": "https://steamcommunity.com/id/exemple" }
+  ],
+  "labels": {
+    "commits": "COMMITS",
+    "last30": "30 DERNIERS JOURS",
+    "repos": "DÉPÔTS",
+    "private": "PRIVÉS",
+    "langs": "LANGAGES",
+    "weeks": "52 DERNIÈRES SEMAINES",
+    "other": "Autres"
+  }
+}
