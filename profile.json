@@ -8,8 +8,13 @@
     "Discord plugins",
     "Game interfaces"
   ],
-  "site": "https://github.com/SaruTeki",
+  "site": "https://saruteki.freebuff.site",
   "links": [
+    {
+      "label": "Website",
+      "url": "https://saruteki.freebuff.site",
+      "icon": "site"
+    },
     {
       "label": "Discord",
       "url": "https://discord.com/users/282203638540009482",

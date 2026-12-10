@@ -47,7 +47,14 @@ Settings → Public profile → **Social accounts** :
 
 ## Site web
 
-Le champ **Website** du profil et le bouton du README attendent la même adresse.
+Settings → Public profile → **Website** :
+
+```
+https://saruteki.freebuff.site
+```
+
+C'est la même adresse que le bouton « Website » du README et que la ligne
+PROFILE de la carte. Le site s'appelle _Saru — The Forgotten Kingdom_.
 La procédure complète est dans `SETUP.md`, section « Notes ».
 
 ## Photo de profil
