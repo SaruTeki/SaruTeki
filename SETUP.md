@@ -5,7 +5,7 @@ en pointillé à droite, commits, dépôts, courbe de 52 semaines, barre de
 langages et boutons de liens.
 
 Tout est généré en SVG par des scripts sans dépendance (Node pour la carte,
-Python pour l'art). La carte mesure 1200 × 760.
+Python pour l'art). La carte mesure 1200 × 880.
 
 ## 1. Créer le dépôt spécial
 
@@ -67,13 +67,14 @@ tu changes `--cols` ou `--spacing`, l'art reste dans la carte.
 | `--min 0.14` | seuil : en dessous, aucun point |
 | `--contrast 1.7` | gain de contraste |
 | `--crop 0.11,0.06,0.82,0.86` | cadrage : gauche, haut, largeur, hauteur |
+| `--twinkle` | fait scintiller un point sur trois (animation SVG) |
 | `--preview f.png` | écrit aussi une image de contrôle |
 
 Commande utilisée pour la carte actuelle (image source `assets/art-head.webp`) :
 
 ```bash
 python scripts/halftone.py assets/art-head.webp -o assets/art-dots.svg \
-  --edges --blur 1.0 --cols 52 --spacing 7 --max-radius 3.6 \
+  --twinkle --edges --blur 1.0 --cols 52 --spacing 7 --max-radius 3.6 \
   --gamma 0.8 --min 0.14 --contrast 1.7 --crop 0.11,0.06,0.82,0.86
 ```
 

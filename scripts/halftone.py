@@ -106,15 +106,24 @@ def dots(
     return points, rows
 
 
-def to_svg(points, cols, rows, spacing):
+def to_svg(points, cols, rows, spacing, twinkle=False):
     width = round(cols * spacing, 2)
     height = round(rows * spacing, 2)
-    circles = "\n".join(
-        f'    <circle cx="{round((x + 0.5) * spacing, 2)}" cy="{round((y + 0.5) * spacing, 2)}" '
-        f'r="{round(radius, 2)}" fill="#e9eeff" opacity="{round(opacity, 2)}"/>'
-        for x, y, radius, opacity in points
-    )
-    return f'<g width="{width}" height="{height}">\n{circles}\n</g>'
+    circles = []
+    for index, (x, y, radius, opacity) in enumerate(points):
+        fade = round(opacity * 0.45, 2)
+        pulse = ""
+        if twinkle and index % 3 == 0:
+            delay = round((index * 0.37) % 5.5, 2)
+            pulse = (
+                f'<animate attributeName="opacity" values="{round(opacity, 2)};{fade};'
+                f'{round(opacity, 2)}" dur="5.5s" begin="-{delay}s" repeatCount="indefinite"/>'
+            )
+        circles.append(
+            f'    <circle cx="{round((x + 0.5) * spacing, 2)}" cy="{round((y + 0.5) * spacing, 2)}" '
+            f'r="{round(radius, 2)}" fill="#e9eeff" opacity="{round(opacity, 2)}">{pulse}</circle>'
+        )
+    return f'<g width="{width}" height="{height}">\n' + "\n".join(circles) + "\n</g>"
 
 
 def preview(points, cols, rows, spacing, scale, path):
@@ -152,6 +161,7 @@ def main() -> None:
         help="laisser les yeux (zones très sombres) vides",
     )
     parser.add_argument("--eye-threshold", type=int, default=55, help="seuil de détection des yeux")
+    parser.add_argument("--twinkle", action="store_true", help="faire scintiller un point sur trois")
     parser.add_argument("--preview", help="écrire aussi un PNG de contrôle")
     parser.add_argument("--scale", type=int, default=4, help="agrandissement du PNG de contrôle")
     options = parser.parse_args()
@@ -173,7 +183,9 @@ def main() -> None:
         )
 
     points, rows = dots(cropped, options.cols, options, blobs)
-    Path(options.out).write_text(to_svg(points, options.cols, rows, options.spacing) + "\n", "utf-8")
+    Path(options.out).write_text(
+        to_svg(points, options.cols, rows, options.spacing, options.twinkle) + "\n", "utf-8"
+    )
     if options.preview:
         preview(points, options.cols, rows, options.spacing, options.scale, options.preview)
 

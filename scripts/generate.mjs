@@ -13,8 +13,8 @@ import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const CARD_W = 1200;
-const CARD_H = 760;
-const PAD = 48;
+const CARD_H = 880;
+const PAD = 56;
 
 const FONT =
   "Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
@@ -283,42 +283,25 @@ function dotsSize(fragment) {
   return { width: Number(match[1]), height: Number(match[2]) };
 }
 
-function statColumn(value, label, x) {
-  return `
-  <line x1="${n(x)}" y1="346" x2="${n(x + 26)}" y2="346" stroke="#33333e" stroke-width="2" stroke-linecap="round"/>
-  <text x="${n(x)}" y="402" font-family="${MONO}" font-size="38" font-weight="600" fill="#f7f7fa" letter-spacing="-1">${esc(value)}</text>
-  <text x="${n(x)}" y="430" font-family="${FONT}" font-size="10" font-weight="600" fill="#74747e" letter-spacing="1.9">${esc(label.toUpperCase())}</text>`;
-}
-
 function renderCard(data, cfg, dots) {
   const labels = cfg.labels;
-  const nameSize = data.login.length > 12 ? 74 : data.login.length > 8 ? 92 : 108;
+  const nameSize = data.login.length > 12 ? 78 : data.login.length > 8 ? 96 : 118;
   const site = (data.site || "").replace(/^https?:\/\//, "").replace(/\/$/, "");
   const today = new Date(`${dayKey(new Date())}T00:00:00Z`);
 
   /* --- courbe 52 semaines --- */
   const counts = data.weeks.map((week) => week.count);
   const max = Math.max(...counts, 1);
-  const plotTop = 514;
-  const baseline = 620;
+  const plotTop = 596;
+  const baseline = 744;
   const step = (CARD_W - PAD * 2) / 52;
-  const barW = Math.min(12, step - 7);
+  const barW = Math.min(14, step - 6);
 
   const grid = [0.25, 0.5, 0.75]
     .map(
       (ratio) =>
-        `<line x1="${PAD}" y1="${n(baseline - (baseline - plotTop) * ratio)}" x2="${CARD_W - PAD}" y2="${n(baseline - (baseline - plotTop) * ratio)}" stroke="#ffffff" stroke-opacity="0.035" stroke-width="1"/>`,
+        `<line x1="${PAD}" y1="${n(baseline - (baseline - plotTop) * ratio)}" x2="${CARD_W - PAD}" y2="${n(baseline - (baseline - plotTop) * ratio)}" stroke="#ffffff" stroke-opacity="0.03" stroke-width="1"/>`,
     )
-    .join("");
-
-  const bars = data.weeks
-    .map((week, index) => {
-      if (week.count <= 0) return "";
-      const ratio = week.count / max;
-      const height = Math.max(6, Math.round(ratio * (baseline - plotTop)));
-      const x = n(PAD + index * step + (step - barW) / 2);
-      return `<rect x="${x}" y="${baseline - height}" width="${n(barW)}" height="${height}" rx="${n(barW / 2)}" fill="url(#bar-fill)" opacity="${n(0.5 + 0.5 * ratio)}"/>`;
-    })
     .join("");
 
   const monthRules = data.weeks
@@ -327,9 +310,36 @@ function renderCard(data, cfg, dots) {
       const date = new Date(`${week.start}T00:00:00Z`);
       const previous = new Date(`${data.weeks[index - 1].start}T00:00:00Z`);
       if (date.getUTCMonth() === previous.getUTCMonth()) return "";
-      return `<line x1="${n(PAD + index * step)}" y1="${plotTop - 6}" x2="${n(PAD + index * step)}" y2="${baseline}" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>`;
+      return `<line x1="${n(PAD + index * step)}" y1="${plotTop - 6}" x2="${n(PAD + index * step)}" y2="${baseline}" stroke="#ffffff" stroke-opacity="0.04" stroke-width="1"/>`;
     })
     .join("");
+
+  const peak = counts.indexOf(max);
+
+  const bars = data.weeks
+    .map((week, index) => {
+      if (week.count <= 0) return "";
+      const ratio = week.count / max;
+      const height = Math.max(6, Math.round(ratio * (baseline - plotTop)));
+      const x = n(PAD + index * step + (step - barW) / 2);
+      const glow = index === peak
+        ? `<rect x="${n(x - 3)}" y="${baseline - height - 3}" width="${n(barW + 6)}" height="${height + 3}" rx="${n(barW / 2 + 3)}" fill="#9db4ff" opacity="0.12"/>`
+        : "";
+      return `${glow}<rect x="${x}" y="${baseline - height}" width="${n(barW)}" height="${height}" rx="${n(barW / 2)}" fill="url(#bar-fill)" opacity="${n(0.72 + 0.28 * ratio)}"/>`;
+    })
+    .join("");
+
+  const peakMark =
+    max > 0
+      ? (() => {
+          const px = PAD + peak * step + step / 2;
+          const py = baseline - Math.round((max / max) * (baseline - plotTop));
+          const anchorEnd = px > CARD_W / 2;
+          return `<line x1="${n(px)}" y1="${n(py - 12)}" x2="${n(px)}" y2="${plotTop + 10}" stroke="#9db4ff" stroke-opacity="0.22" stroke-dasharray="2 5"/>
+  <circle cx="${n(px)}" cy="${n(py)}" r="3.4" fill="#e6ecff"/>
+  <text x="${n(px + (anchorEnd ? -14 : 14))}" y="${plotTop + 14}" text-anchor="${anchorEnd ? "end" : "start"}" font-family="${MONO}" font-size="10.5" fill="#93a0bd">pic ${max} / sem.</text>`;
+        })()
+      : "";
 
   let lastMonth = -1;
   let lastLabelX = -1000;
@@ -343,7 +353,7 @@ function renderCard(data, cfg, dots) {
       if (x - lastLabelX < 42 || x > CARD_W - PAD - 18) return "";
       lastLabelX = x;
       const anchor = x < PAD + 18 ? "start" : "middle";
-      return `<text x="${n(x)}" y="642" text-anchor="${anchor}" font-family="${FONT}" font-size="10.5" fill="#5f5f68" letter-spacing="0.5">${MONTHS[month]}</text>`;
+      return `<text x="${n(x)}" y="768" text-anchor="${anchor}" font-family="${FONT}" font-size="10.5" fill="#5f5f68" letter-spacing="0.5">${MONTHS[month]}</text>`;
     })
     .join("");
 
@@ -357,7 +367,8 @@ function renderCard(data, cfg, dots) {
   const langBar = segments
     .map((segment) => {
       const width = Math.max(10, (segment.pct / 100) * usable);
-      const rect = `<rect x="${n(cursor)}" y="668" width="${n(width)}" height="10" rx="5" fill="${segment.color}"/>`;
+      const rect = `<rect x="${n(cursor)}" y="806" width="${n(width)}" height="10" rx="5" fill="${segment.color}"/>
+      <rect x="${n(cursor)}" y="806" width="${n(width)}" height="3" rx="1.5" fill="#ffffff" opacity="0.35"/>`;
       cursor += width + gap;
       return rect;
     })
@@ -368,123 +379,162 @@ function renderCard(data, cfg, dots) {
     .map((segment) => {
       const name = segment.name;
       const pct = `%${segment.pct.toFixed(1).replace(".", ",")}`;
-      const width = name.length * 6.6 + 82;
+      const width = Math.min(240, name.length * 6.6 + 84);
       const group = `
-    <rect x="${n(legendCursor)}" y="699" width="9" height="9" rx="2.5" fill="${segment.color}"/>
-    <text x="${n(legendCursor + 16)}" y="707.5" font-family="${FONT}" font-size="12" fill="#b9b9c1">${esc(name)}</text>
-    <text x="${n(legendCursor + width - 22)}" y="707.5" text-anchor="end" font-family="${MONO}" font-size="11" fill="#6c6c76">${esc(pct)}</text>`;
+    <rect x="${n(legendCursor)}" y="838" width="9" height="9" rx="2.5" fill="${segment.color}"/>
+    <text x="${n(legendCursor + 16)}" y="846.5" font-family="${FONT}" font-size="12" fill="#b9b9c1">${esc(name)}</text>
+    <text x="${n(legendCursor + width - 22)}" y="846.5" text-anchor="end" font-family="${MONO}" font-size="11" fill="#6c6c76">${esc(pct)}</text>`;
       legendCursor += width;
       return group;
     })
     .join("");
 
-  /* --- art de droite : pointillé --- */
+  /* --- tête en pointillé --- */
   const artSize = dotsSize(dots);
-  const artBox = { width: 356, height: 286, top: 22 };
+  const artBox = { width: 452, height: 396, top: 6 };
   const artScale = Math.min(artBox.width / artSize.width, artBox.height / artSize.height);
-  const artLeft = CARD_W - PAD - artSize.width * artScale;
+  const artLeft = CARD_W - 6 - artSize.width * artScale;
   const artMarkup = dots
     ? `<g mask="url(#art-fade)" transform="translate(${n(artLeft)},${artBox.top}) scale(${n(artScale)})">${dots}</g>`
     : "";
 
+  /* --- colonnes de statistiques --- */
   const colWidth = (CARD_W - PAD * 2) / 4;
+  const stats = [
+    { value: data.commits, label: labels.commits },
+    { value: data.last30, label: labels.last30 },
+    { value: data.repos, label: `${labels.repos} · ${data.privateRepos} ${labels.private}` },
+    { value: data.languages.count, label: labels.langs },
+  ]
+    .map((stat, index) => {
+      const x = PAD + colWidth * index;
+      return `
+  <g>
+    <line x1="${n(x)}" y1="416" x2="${n(x + 30)}" y2="416" stroke="url(#tick)" stroke-width="2" stroke-linecap="round"/>
+    <text x="${n(x)}" y="476" font-family="${MONO}" font-size="46" font-weight="600" fill="#fbfbfd" letter-spacing="-1.5">${esc(new Intl.NumberFormat("fr-FR").format(stat.value))}</text>
+    <text x="${n(x)}" y="506" font-family="${FONT}" font-size="10" font-weight="600" fill="#74747e" letter-spacing="1.9">${esc(stat.label.toUpperCase())}</text>
+  </g>`;
+    })
+    .join("");
+
   const dividers = [1, 2, 3]
     .map(
       (index) =>
-        `<line x1="${n(PAD + colWidth * index - 18)}" y1="356" x2="${n(PAD + colWidth * index - 18)}" y2="432" stroke="#1b1b22" stroke-width="1"/>`,
+        `<line x1="${n(PAD + colWidth * index - 18)}" y1="432" x2="${n(PAD + colWidth * index - 18)}" y2="510" stroke="#1b1b22" stroke-width="1"/>`,
     )
     .join("");
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_W}" height="${CARD_H}" viewBox="0 0 ${CARD_W} ${CARD_H}" role="img" aria-label="Carte de profil de ${esc(data.login)}">
   <defs>
-    <linearGradient id="card-bg" x1="0" y1="0" x2="0.65" y2="1">
-      <stop offset="0" stop-color="#101015"/>
-      <stop offset="0.5" stop-color="#0a0a0e"/>
-      <stop offset="1" stop-color="#07070a"/>
+    <linearGradient id="card-bg" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#0f0f16"/>
+      <stop offset="0.45" stop-color="#0a0a10"/>
+      <stop offset="1" stop-color="#06060a"/>
     </linearGradient>
-    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#3a3a46" stop-opacity="0.9"/>
-      <stop offset="0.45" stop-color="#202028"/>
-      <stop offset="1" stop-color="#15151b"/>
+    <linearGradient id="edge" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#4a4a5c" stop-opacity="0.85"/>
+      <stop offset="0.5" stop-color="#23232c"/>
+      <stop offset="1" stop-color="#14141a"/>
     </linearGradient>
     <linearGradient id="name-fill" x1="0" y1="0" x2="0.55" y2="1">
       <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="1" stop-color="#c9c9d6"/>
+      <stop offset="1" stop-color="#c3c3d4"/>
     </linearGradient>
     <linearGradient id="bar-fill" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#ffffff"/>
       <stop offset="1" stop-color="#8b8b99"/>
     </linearGradient>
-    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#9dc2ff" stop-opacity="0.18"/>
-      <stop offset="0.55" stop-color="#9dc2ff" stop-opacity="0.05"/>
-      <stop offset="1" stop-color="#9dc2ff" stop-opacity="0"/>
+    <linearGradient id="tick" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#9db4ff"/>
+      <stop offset="1" stop-color="#9db4ff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#8b9dff" stop-opacity="0.22"/>
+      <stop offset="0.5" stop-color="#8b9dff" stop-opacity="0.07"/>
+      <stop offset="1" stop-color="#8b9dff" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="glow-2" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.045"/>
+    <radialGradient id="halo-2" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.05"/>
       <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="art-fade-grad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
-      <stop offset="0.03" stop-color="#fff" stop-opacity="1"/>
-      <stop offset="0.95" stop-color="#fff" stop-opacity="1"/>
-      <stop offset="1" stop-color="#fff" stop-opacity="0.45"/>
+      <stop offset="0" stop-color="#fff" stop-opacity="0.85"/>
+      <stop offset="0.06" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="0.9" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0.2"/>
     </linearGradient>
     <mask id="art-fade" maskContentUnits="objectBoundingBox">
       <rect x="0" y="0" width="1" height="1" fill="url(#art-fade-grad)"/>
     </mask>
+    <clipPath id="card-clip">
+      <rect x="0" y="0" width="${CARD_W}" height="${CARD_H}" rx="32"/>
+    </clipPath>
   </defs>
 
-  <rect x="0.5" y="0.5" width="${CARD_W - 1}" height="${CARD_H - 1}" rx="28" fill="url(#card-bg)" stroke="url(#edge)" stroke-width="1"/>
-  <ellipse cx="975" cy="175" rx="300" ry="230" fill="url(#glow)"/>
-  <ellipse cx="200" cy="720" rx="420" ry="220" fill="url(#glow-2)"/>
+  <g clip-path="url(#card-clip)">
+    <rect x="0" y="0" width="${CARD_W}" height="${CARD_H}" fill="url(#card-bg)"/>
+    <ellipse cx="1000" cy="210" rx="340" ry="290" fill="url(#halo)">
+      <animate attributeName="opacity" values="0.8;1;0.8" dur="7s" repeatCount="indefinite"/>
+    </ellipse>
+    <ellipse cx="900" cy="40" rx="420" ry="190" fill="url(#halo)" opacity="0.5"/>
+    <ellipse cx="150" cy="840" rx="460" ry="240" fill="url(#halo-2)"/>
 
-  <!-- badge -->
-  <rect x="${PAD}" y="44" width="${n(26 + cfg.badge.length * 8.6)}" height="28" rx="9" fill="#15151c" stroke="#2e2e38"/>
-  <circle cx="${PAD + 14}" cy="58" r="2.8" fill="#e9edf7"/>
-  <text x="${PAD + 25}" y="62" font-family="${FONT}" font-size="10" font-weight="700" fill="#d3d3dc" letter-spacing="1.8">${esc(cfg.badge)}</text>
+    <!-- tête en pointillé -->
+    ${artMarkup}
 
-  <!-- identité -->
-  <text x="${PAD - 5}" y="198" font-family="${FONT}" font-size="${nameSize}" font-weight="800" fill="url(#name-fill)" letter-spacing="-4.4">${esc(data.login)}</text>
-  <text x="${PAD}" y="252" font-family="${FONT}" font-size="15" font-weight="500" fill="#d8d8e0">${esc(data.name)}</text>
-  ${site ? `<text x="${PAD}" y="284" font-family="${MONO}" font-size="12.5" fill="#77777f">${esc(site)}<tspan fill="#a9b4c6" dx="6">↗</tspan></text>` : ""}
+    <!-- badge + barre du haut -->
+    <rect x="${PAD}" y="50" width="${n(26 + cfg.badge.length * 8.6)}" height="28" rx="9" fill="#15151c" stroke="#33333f"/>
+    <circle cx="${PAD + 14}" cy="64" r="3" fill="#e9edf7"/>
+    <circle cx="${PAD + 14}" cy="64" r="6" fill="#e9edf7" opacity="0.14"/>
+    <text x="${PAD + 26}" y="68" font-family="${FONT}" font-size="10" font-weight="700" fill="#d3d3dc" letter-spacing="1.8">${esc(cfg.badge)}</text>
 
-  <!-- art pointillé -->
-  ${artMarkup}
 
-  <line x1="${PAD}" y1="316" x2="${CARD_W - PAD}" y2="316" stroke="#1b1b22" stroke-width="1"/>
-  ${dividers}
-  ${statColumn(new Intl.NumberFormat("fr-FR").format(data.commits), labels.commits, PAD)}
-  ${statColumn(new Intl.NumberFormat("fr-FR").format(data.last30), labels.last30, PAD + colWidth)}
-  ${statColumn(new Intl.NumberFormat("fr-FR").format(data.repos), `${labels.repos} · ${data.privateRepos} ${labels.private}`, PAD + colWidth * 2)}
-  ${statColumn(new Intl.NumberFormat("fr-FR").format(data.languages.count), labels.langs, PAD + colWidth * 3)}
+    <!-- identité -->
+    <text x="${PAD - 6}" y="244" font-family="${FONT}" font-size="${nameSize}" font-weight="800" fill="url(#name-fill)" letter-spacing="-4.6">${esc(data.login)}</text>
+    <text x="${PAD}" y="296" font-family="${FONT}" font-size="16" font-weight="500" fill="#d8d8e2">${esc(data.name)}</text>
+    ${site ? `<text x="${PAD}" y="328" font-family="${MONO}" font-size="12.5" fill="#77777f">${esc(site)}<tspan fill="#a9b4c6" dx="6">↗</tspan></text>` : ""}
 
-  <line x1="${PAD}" y1="462" x2="${CARD_W - PAD}" y2="462" stroke="#1b1b22" stroke-width="1"/>
-  <text x="${PAD}" y="496" font-family="${FONT}" font-size="10" font-weight="600" fill="#6b6b74" letter-spacing="2.1">${esc(labels.weeks.toUpperCase())}</text>
-  <text x="${CARD_W - PAD}" y="496" text-anchor="end" font-family="${MONO}" font-size="10.5" fill="#6b6b74">${esc(frDate(today))}</text>
+    <line x1="${PAD}" y1="400" x2="${CARD_W - PAD}" y2="400" stroke="url(#edge)" stroke-width="1"/>
+    ${dividers}
+    ${stats}
 
-  ${grid}
-  ${monthRules}
-  <line x1="${PAD}" y1="${baseline}" x2="${CARD_W - PAD}" y2="${baseline}" stroke="#2a2a33" stroke-width="1" stroke-dasharray="3 6"/>
-  ${bars}
-  ${monthLabels}
+    <line x1="${PAD}" y1="528" x2="${CARD_W - PAD}" y2="528" stroke="#1b1b22" stroke-width="1"/>
+    <text x="${PAD}" y="566" font-family="${FONT}" font-size="10" font-weight="600" fill="#6b6b74" letter-spacing="2.1">${esc(labels.weeks.toUpperCase())}</text>
+    <text x="${CARD_W - PAD}" y="566" text-anchor="end" font-family="${MONO}" font-size="10.5" fill="#6b6b74">${esc(frDate(today))}</text>
 
-  <line x1="${PAD}" y1="664" x2="${CARD_W - PAD}" y2="664" stroke="#1b1b22" stroke-width="1"/>
-  ${langBar}
-  ${legend}
+    ${grid}
+    ${monthRules}
+    <line x1="${PAD}" y1="${baseline}" x2="${CARD_W - PAD}" y2="${baseline}" stroke="#2a2a33" stroke-width="1" stroke-dasharray="3 6"/>
+    ${bars}
+    ${peakMark}
+    ${monthLabels}
+
+    <line x1="${PAD}" y1="790" x2="${CARD_W - PAD}" y2="790" stroke="#1b1b22" stroke-width="1"/>
+    ${langBar}
+    ${legend}
+  </g>
+
+  <rect x="0.5" y="0.5" width="${CARD_W - 1}" height="${CARD_H - 1}" rx="32" fill="none" stroke="url(#edge)" stroke-width="1"/>
 </svg>
 `;
 }
 
 function pillWidth(label) {
-  return Math.round(56 + label.length * 8.4 + 40);
+  return Math.round(58 + label.length * 8.4 + 40);
 }
 
 function renderPill(label, width) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="46" viewBox="0 0 ${width} 46" role="img" aria-label="${esc(label)}">
-  <rect x="0.5" y="0.5" width="${width - 1}" height="45" rx="23" fill="#0b0b0e" stroke="#27272f"/>
-  <circle cx="25" cy="23" r="3.4" fill="#8a8a94"/>
-  <text x="42" y="28" font-family="${FONT}" font-size="14" font-weight="600" fill="#eeeef2">${esc(label)}</text>
+  <defs>
+    <linearGradient id="pill-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#15151d"/>
+      <stop offset="1" stop-color="#0b0b10"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.5" y="0.5" width="${width - 1}" height="45" rx="23" fill="url(#pill-bg)" stroke="#2e2e3a"/>
+  <circle cx="25" cy="23" r="6" fill="#9db4ff" opacity="0.14"/>
+  <circle cx="25" cy="23" r="3.2" fill="#c9d4ff"/>
+  <text x="42" y="28" font-family="${FONT}" font-size="14" font-weight="600" fill="#f2f2f6">${esc(label)}</text>
   <text x="${width - 24}" y="28.5" text-anchor="end" font-family="${FONT}" font-size="13" fill="#8a8a94">↗</text>
 </svg>
 `;
@@ -506,7 +556,7 @@ function renderPreview(cardSvg, pills) {
       .wrap { max-width: 880px; margin: 0 auto; }
       .readme { border: 1px solid #30363d; border-radius: 6px; padding: 32px; }
       .card svg { display: block; width: 100%; height: auto; }
-      .pills { display: flex; justify-content: center; gap: 10px; margin-top: 28px; }
+      .pills { display: flex; justify-content: center; gap: 10px; margin-top: 28px; flex-wrap: wrap; }
       .pills svg { display: block; height: 46px; width: auto; }
     </style>
   </head>
