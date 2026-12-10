@@ -101,6 +101,11 @@ Dans le dépôt : **Settings → Actions → General → Workflow permissions**
 
 ## Notes
 
+- La carte est une image : sous 400 px de large, son texte devient trop petit.
+  Le bloc texte du README (slogan, pile, liens) porte alors l'information.
+- Le bouton Website pointe pour l'instant vers le profil GitHub. Remplace
+  `links[0].url` dès que ton site existe.
+
 - Avec le `GITHUB_TOKEN` du workflow, la carte compte aussi les dépôts privés.
 - Les liens dans une image SVG ne sont pas cliquables sur GitHub : les cinq
   boutons sont des images séparées, entourées de balises `<a>` dans le README.

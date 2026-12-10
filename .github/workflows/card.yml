@@ -40,5 +40,6 @@ jobs:
             echo "Carte inchangée."
           else
             git commit -m "chore: mise à jour de la carte de profil"
+            git pull --rebase origin main
             git push
           fi
