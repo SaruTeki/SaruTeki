@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="140" height="46" viewBox="0 0 140 46" role="img" aria-label="Steam">
   <defs>
     <linearGradient id="pill-bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#15151d"/>
-      <stop offset="1" stop-color="#0b0b10"/>
+      <stop offset="0" stop-color="#102138"/>
+      <stop offset="1" stop-color="#081120"/>
     </linearGradient>
   </defs>
-  <rect x="0.5" y="0.5" width="139" height="45" rx="23" fill="url(#pill-bg)" stroke="#2e2e3a"/>
-  <circle cx="25" cy="23" r="6" fill="#9db4ff" opacity="0.14"/>
-  <circle cx="25" cy="23" r="3.2" fill="#c9d4ff"/>
-  <text x="42" y="28" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#f2f2f6">Steam</text>
-  <text x="116" y="28.5" text-anchor="end" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#8a8a94">↗</text>
+  <rect x="0.5" y="0.5" width="139" height="45" rx="23" fill="url(#pill-bg)" stroke="#2d4a68"/>
+  <circle cx="25" cy="23" r="6" fill="#7fd7ff" opacity="0.16"/>
+  <circle cx="25" cy="23" r="3.2" fill="#bfe2ff"/>
+  <text x="42" y="28" font-family="Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="15" font-weight="600" fill="#e9f3ff" letter-spacing="0.3">Steam</text>
+  <text x="116" y="28.5" text-anchor="end" font-family="Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="13" fill="#8a8a94">↗</text>
 </svg>

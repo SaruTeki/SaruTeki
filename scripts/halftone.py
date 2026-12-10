@@ -70,7 +70,7 @@ def to_svg(points, cols, rows, spacing, twinkle=False):
             )
         circles.append(
             f'    <circle cx="{round((x + 0.5) * spacing, 2)}" cy="{round((y + 0.5) * spacing, 2)}" '
-            f'r="{round(radius, 2)}" fill="#e9eeff" opacity="{round(opacity, 2)}">{pulse}</circle>'
+            f'r="{round(radius, 2)}" fill="#dcebff" opacity="{round(opacity, 2)}">{pulse}</circle>'
         )
     return f'<g width="{width}" height="{height}">\n' + "\n".join(circles) + "\n</g>"
 

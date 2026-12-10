@@ -17,11 +17,11 @@ const CARD_H = 880;
 const PAD = 56;
 
 const FONT =
-  "Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+  "Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif";
 const MONO =
   "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace";
 
-const GRAYS = ["#f4f4f7", "#bcbcc4", "#85858f", "#565660", "#33333c"];
+const GRAYS = ["#e8f2ff", "#a9c9ea", "#7aa0c8", "#52759c", "#2f4763"];
 
 /* ------------------------------- utilitaires ------------------------------ */
 
@@ -339,7 +339,7 @@ function renderCard(data, cfg, dots) {
           const anchorEnd = px > CARD_W / 2;
           return `<line x1="${n(px)}" y1="${n(py - 12)}" x2="${n(px)}" y2="${plotTop + 10}" stroke="#9db4ff" stroke-opacity="0.22" stroke-dasharray="2 5"/>
   <circle cx="${n(px)}" cy="${n(py)}" r="3.4" fill="#e6ecff"/>
-  <text x="${n(px + (anchorEnd ? -14 : 14))}" y="${plotTop + 14}" text-anchor="${anchorEnd ? "end" : "start"}" font-family="${MONO}" font-size="10.5" fill="#93a0bd">pic ${max} / sem.</text>`;
+  <text x="${n(px + (anchorEnd ? -14 : 14))}" y="${plotTop + 14}" text-anchor="${anchorEnd ? "end" : "start"}" font-family="${MONO}" font-size="10.5" fill="#8fb8d8">pic ${max} / sem.</text>`;
         })()
       : "";
 
@@ -355,7 +355,7 @@ function renderCard(data, cfg, dots) {
       if (x - lastLabelX < 42 || x > CARD_W - PAD - 18) return "";
       lastLabelX = x;
       const anchor = x < PAD + 18 ? "start" : "middle";
-      return `<text x="${n(x)}" y="768" text-anchor="${anchor}" font-family="${FONT}" font-size="10.5" fill="#5f5f68" letter-spacing="0.5">${MONTHS[month]}</text>`;
+      return `<text x="${n(x)}" y="768" text-anchor="${anchor}" font-family="${FONT}" font-size="10.5" fill="#6f88a6" letter-spacing="0.5">${MONTHS[month]}</text>`;
     })
     .join("");
 
@@ -384,8 +384,8 @@ function renderCard(data, cfg, dots) {
       const width = Math.min(240, name.length * 6.6 + 84);
       const group = `
     <rect x="${n(legendCursor)}" y="838" width="9" height="9" rx="2.5" fill="${segment.color}"/>
-    <text x="${n(legendCursor + 16)}" y="846.5" font-family="${FONT}" font-size="12" fill="#b9b9c1">${esc(name)}</text>
-    <text x="${n(legendCursor + width - 22)}" y="846.5" text-anchor="end" font-family="${MONO}" font-size="11" fill="#6c6c76">${esc(pct)}</text>`;
+    <text x="${n(legendCursor + 16)}" y="846.5" font-family="${FONT}" font-size="12" fill="#c2d8ef">${esc(name)}</text>
+    <text x="${n(legendCursor + width - 22)}" y="846.5" text-anchor="end" font-family="${MONO}" font-size="11" fill="#8aa4c2">${esc(pct)}</text>`;
       legendCursor += width;
       return group;
     })
@@ -413,8 +413,8 @@ function renderCard(data, cfg, dots) {
       return `
   <g>
     <line x1="${n(x)}" y1="416" x2="${n(x + 30)}" y2="416" stroke="url(#tick)" stroke-width="2" stroke-linecap="round"/>
-    <text x="${n(x)}" y="476" font-family="${MONO}" font-size="46" font-weight="600" fill="#fbfbfd" letter-spacing="-1.5">${esc(new Intl.NumberFormat("fr-FR").format(stat.value))}</text>
-    <text x="${n(x)}" y="506" font-family="${FONT}" font-size="10" font-weight="600" fill="#74747e" letter-spacing="1.9">${esc(stat.label.toUpperCase())}</text>
+    <text x="${n(x)}" y="476" font-family="${FONT}" font-size="48" font-weight="600" fill="#f2f8ff" letter-spacing="0.5">${esc(new Intl.NumberFormat("fr-FR").format(stat.value))}</text>
+    <text x="${n(x)}" y="506" font-family="${FONT}" font-size="10" font-weight="600" fill="#8098b8" letter-spacing="1.9">${esc(stat.label.toUpperCase())}</text>
   </g>`;
     })
     .join("");
@@ -422,38 +422,66 @@ function renderCard(data, cfg, dots) {
   const dividers = [1, 2, 3]
     .map(
       (index) =>
-        `<line x1="${n(PAD + colWidth * index - 18)}" y1="432" x2="${n(PAD + colWidth * index - 18)}" y2="510" stroke="#1b1b22" stroke-width="1"/>`,
+        `<line x1="${n(PAD + colWidth * index - 18)}" y1="432" x2="${n(PAD + colWidth * index - 18)}" y2="510" stroke="#1b2a3d" stroke-width="1"/>`,
     )
     .join("");
+
+  /* --- poussière et ornements --- */
+  const rnd = (seed) => {
+    const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+    return value - Math.floor(value);
+  };
+  const dust = Array.from({ length: 26 }, (_, index) => {
+    const x = n(rnd(index + 1) * CARD_W);
+    const y = n(140 + rnd(index + 7) * (CARD_H - 210));
+    const radius = n(0.7 + rnd(index + 13) * 1.3);
+    const opacity = n(0.08 + rnd(index + 19) * 0.22);
+    const duration = n(6 + rnd(index + 23) * 6);
+    const delay = n(rnd(index + 29) * 8);
+    return `<circle cx="${x}" cy="${y}" r="${radius}" fill="#cfe9ff" opacity="${opacity}"><animate attributeName="opacity" values="${opacity};${n(opacity * 2.2)};${opacity}" dur="${duration}s" begin="-${delay}s" repeatCount="indefinite"/></circle>`;
+  }).join("");
+
+  const ornaments = `<g fill="none" stroke="#33526f" stroke-opacity="0.7" stroke-width="1">
+    <rect x="22" y="22" width="${CARD_W - 44}" height="${CARD_H - 44}" rx="26"/>
+    <path d="M40 74 L40 40 L74 40"/>
+    <path d="M${CARD_W - 40} 74 L${CARD_W - 40} 40 L${CARD_W - 74} 40"/>
+    <path d="M40 ${CARD_H - 74} L40 ${CARD_H - 40} L74 ${CARD_H - 40}"/>
+    <path d="M${CARD_W - 40} ${CARD_H - 74} L${CARD_W - 40} ${CARD_H - 40} L${CARD_W - 74} ${CARD_H - 40}"/>
+  </g>
+  <path d="M600 393 l7 7 l-7 7 l-7 -7 z" fill="#6fb8e8" fill-opacity="0.75"/>
+  <path d="M40 33 l7 7 l-7 7 l-7 -7 z" fill="#6fb8e8" fill-opacity="0.55"/>
+  <path d="M${CARD_W - 40} 33 l7 7 l-7 7 l-7 -7 z" fill="#6fb8e8" fill-opacity="0.55"/>
+  <path d="M40 ${CARD_H - 33} l7 7 l-7 7 l-7 -7 z" fill="#6fb8e8" fill-opacity="0.55"/>
+  <path d="M${CARD_W - 40} ${CARD_H - 33} l7 7 l-7 7 l-7 -7 z" fill="#6fb8e8" fill-opacity="0.55"/>`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_W}" height="${CARD_H}" viewBox="0 0 ${CARD_W} ${CARD_H}" role="img" aria-label="Carte de profil de ${esc(data.login)}">
   <defs>
     <linearGradient id="card-bg" x1="0" y1="0" x2="0.7" y2="1">
-      <stop offset="0" stop-color="#0f0f16"/>
-      <stop offset="0.45" stop-color="#0a0a10"/>
-      <stop offset="1" stop-color="#06060a"/>
+      <stop offset="0" stop-color="#0b1526"/>
+      <stop offset="0.45" stop-color="#08111f"/>
+      <stop offset="1" stop-color="#050a13"/>
     </linearGradient>
     <linearGradient id="edge" x1="0" y1="0" x2="0.4" y2="1">
-      <stop offset="0" stop-color="#4a4a5c" stop-opacity="0.85"/>
-      <stop offset="0.5" stop-color="#23232c"/>
-      <stop offset="1" stop-color="#14141a"/>
+      <stop offset="0" stop-color="#5d86b4" stop-opacity="0.8"/>
+      <stop offset="0.5" stop-color="#22364f"/>
+      <stop offset="1" stop-color="#101a29"/>
     </linearGradient>
     <linearGradient id="name-fill" x1="0" y1="0" x2="0.55" y2="1">
       <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="1" stop-color="#c3c3d4"/>
+      <stop offset="1" stop-color="#b9d4f2"/>
     </linearGradient>
     <linearGradient id="bar-fill" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="1" stop-color="#8b8b99"/>
+      <stop offset="0" stop-color="#e6f3ff"/>
+      <stop offset="1" stop-color="#6d90b8"/>
     </linearGradient>
     <linearGradient id="tick" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#9db4ff"/>
-      <stop offset="1" stop-color="#9db4ff" stop-opacity="0"/>
+      <stop offset="0" stop-color="#7fd7ff"/>
+      <stop offset="1" stop-color="#7fd7ff" stop-opacity="0"/>
     </linearGradient>
     <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#8b9dff" stop-opacity="0.22"/>
-      <stop offset="0.5" stop-color="#8b9dff" stop-opacity="0.07"/>
-      <stop offset="1" stop-color="#8b9dff" stop-opacity="0"/>
+      <stop offset="0" stop-color="#6fc6ff" stop-opacity="0.20"/>
+      <stop offset="0.5" stop-color="#4d7fd6" stop-opacity="0.07"/>
+      <stop offset="1" stop-color="#3a63b0" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="halo-2" cx="0.5" cy="0.5" r="0.5">
       <stop offset="0" stop-color="#ffffff" stop-opacity="0.05"/>
@@ -480,29 +508,32 @@ function renderCard(data, cfg, dots) {
     </ellipse>
     <ellipse cx="900" cy="40" rx="420" ry="190" fill="url(#halo)" opacity="0.5"/>
     <ellipse cx="150" cy="840" rx="460" ry="240" fill="url(#halo-2)"/>
+    <ellipse cx="280" cy="200" rx="330" ry="120" fill="url(#halo)" opacity="0.45"/>
+    ${dust}
+    ${ornaments}
 
     <!-- tête en pointillé -->
     ${artMarkup}
 
     <!-- badge + barre du haut -->
-    <rect x="${PAD}" y="50" width="${n(26 + cfg.badge.length * 8.6)}" height="28" rx="9" fill="#15151c" stroke="#33333f"/>
-    <circle cx="${PAD + 14}" cy="64" r="3" fill="#e9edf7"/>
-    <circle cx="${PAD + 14}" cy="64" r="6" fill="#e9edf7" opacity="0.14"/>
-    <text x="${PAD + 26}" y="68" font-family="${FONT}" font-size="10" font-weight="700" fill="#d3d3dc" letter-spacing="1.8">${esc(cfg.badge)}</text>
+    <rect x="${PAD}" y="50" width="${n(30 + cfg.badge.length * 8.6)}" height="28" rx="9" fill="#0e1d31" stroke="#2d4a68"/>
+    <circle cx="${PAD + 15}" cy="64" r="3" fill="#f2d49b"/>
+    <circle cx="${PAD + 15}" cy="64" r="6.5" fill="#f2d49b" opacity="0.16"/>
+    <text x="${PAD + 27}" y="68" font-family="${FONT}" font-size="11" font-weight="600" fill="#d8ebff" letter-spacing="1.8">${esc(cfg.badge)}</text>
 
 
     <!-- identité -->
-    <text x="${PAD - 6}" y="244" font-family="${FONT}" font-size="${nameSize}" font-weight="800" fill="url(#name-fill)" letter-spacing="-4.6">${esc(data.login)}</text>
-    <text x="${PAD}" y="296" font-family="${FONT}" font-size="16" font-weight="500" fill="#d8d8e2">${esc(data.name)}</text>
-    ${site ? `<text x="${PAD}" y="328" font-family="${MONO}" font-size="12.5" fill="#77777f">${esc(site)}<tspan fill="#a9b4c6" dx="6">↗</tspan></text>` : ""}
+    <text x="${PAD - 4}" y="244" font-family="${FONT}" font-size="${nameSize}" font-weight="600" fill="url(#name-fill)" letter-spacing="${data.login.length > 8 ? -0.5 : 1}">${esc(data.login)}</text>
+    <text x="${PAD}" y="296" font-family="${FONT}" font-size="16" font-weight="500" fill="#cfe2f8">${esc(data.name)}</text>
+    ${site ? `<text x="${PAD}" y="328" font-family="${MONO}" font-size="12.5" fill="#8098b8">${esc(site)}<tspan fill="#bfe2ff" dx="6">↗</tspan></text>` : ""}
 
     <line x1="${PAD}" y1="400" x2="${CARD_W - PAD}" y2="400" stroke="url(#edge)" stroke-width="1"/>
     ${dividers}
     ${stats}
 
-    <line x1="${PAD}" y1="528" x2="${CARD_W - PAD}" y2="528" stroke="#1b1b22" stroke-width="1"/>
-    <text x="${PAD}" y="566" font-family="${FONT}" font-size="10" font-weight="600" fill="#6b6b74" letter-spacing="2.1">${esc(labels.weeks.toUpperCase())}</text>
-    <text x="${CARD_W - PAD}" y="566" text-anchor="end" font-family="${MONO}" font-size="10.5" fill="#6b6b74">${esc(frDate(today))}</text>
+    <line x1="${PAD}" y1="528" x2="${CARD_W - PAD}" y2="528" stroke="#1b2a3d" stroke-width="1"/>
+    <text x="${PAD}" y="566" font-family="${FONT}" font-size="10" font-weight="600" fill="#7d94b2" letter-spacing="2.1">${esc(labels.weeks.toUpperCase())}</text>
+    <text x="${CARD_W - PAD}" y="566" text-anchor="end" font-family="${MONO}" font-size="10.5" fill="#7d94b2">${esc(frDate(today))}</text>
 
     ${grid}
     ${monthRules}
@@ -511,7 +542,7 @@ function renderCard(data, cfg, dots) {
     ${peakMark}
     ${monthLabels}
 
-    <line x1="${PAD}" y1="790" x2="${CARD_W - PAD}" y2="790" stroke="#1b1b22" stroke-width="1"/>
+    <line x1="${PAD}" y1="790" x2="${CARD_W - PAD}" y2="790" stroke="#1b2a3d" stroke-width="1"/>
     ${langBar}
     ${legend}
   </g>
@@ -529,14 +560,14 @@ function renderPill(label, width) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="46" viewBox="0 0 ${width} 46" role="img" aria-label="${esc(label)}">
   <defs>
     <linearGradient id="pill-bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#15151d"/>
-      <stop offset="1" stop-color="#0b0b10"/>
+      <stop offset="0" stop-color="#102138"/>
+      <stop offset="1" stop-color="#081120"/>
     </linearGradient>
   </defs>
-  <rect x="0.5" y="0.5" width="${width - 1}" height="45" rx="23" fill="url(#pill-bg)" stroke="#2e2e3a"/>
-  <circle cx="25" cy="23" r="6" fill="#9db4ff" opacity="0.14"/>
-  <circle cx="25" cy="23" r="3.2" fill="#c9d4ff"/>
-  <text x="42" y="28" font-family="${FONT}" font-size="14" font-weight="600" fill="#f2f2f6">${esc(label)}</text>
+  <rect x="0.5" y="0.5" width="${width - 1}" height="45" rx="23" fill="url(#pill-bg)" stroke="#2d4a68"/>
+  <circle cx="25" cy="23" r="6" fill="#7fd7ff" opacity="0.16"/>
+  <circle cx="25" cy="23" r="3.2" fill="#bfe2ff"/>
+  <text x="42" y="28" font-family="${FONT}" font-size="15" font-weight="600" fill="#e9f3ff" letter-spacing="0.3">${esc(label)}</text>
   <text x="${width - 24}" y="28.5" text-anchor="end" font-family="${FONT}" font-size="13" fill="#8a8a94">↗</text>
 </svg>
 `;
