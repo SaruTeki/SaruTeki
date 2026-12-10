@@ -4,11 +4,31 @@ Ces réglages se font sur github.com, pas dans ce dépôt. Copie-colle les texte
 
 ## Bio
 
-Settings → Public profile → **Bio** (160 caractères maximum) :
+Settings → Public profile → **Bio** (160 caractères maximum).
+
+Version courte (105 caractères) :
 
 ```
 The Lost Developer. I build small, careful tools: Discord plugins, offline transcription, game-like interfaces.
 ```
+
+Version complète (130 caractères) :
+
+```
+The Lost Developer. I build small, careful tools: Discord plugins, offline transcription, game-like interfaces. TypeScript & Python.
+```
+
+Version directe (118 caractères) :
+
+```
+The Lost Developer — building small, careful tools for Discord, Windows and games. TypeScript, Python, PowerShell.
+```
+
+Choisis-en une. La première est la plus proche de ta carte.
+
+## Nom affiché
+
+Settings → Public profile → **Name** : `SaruTeki`. Le même nom que la carte.
 
 ## Dépôts épinglés
 

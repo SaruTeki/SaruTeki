@@ -9,8 +9,13 @@
 <p align="center"><em>The Lost Developer — exploring ideas, one project at a time.</em></p>
 
 <p align="center">
+  <sub>I build small, careful tools: a Discord translation plugin, an offline<br>
+  transcription app for Windows, and interfaces that feel like games.</sub>
+</p>
+
+<p align="center">
   <sub>TypeScript · Python · PowerShell · JavaScript</sub><br>
-  <sub>Design systems · Developer tooling · Game interfaces</sub>
+  <sub>Developer tooling · Discord plugins · Game interfaces</sub>
 </p>
 
 <p align="center">
