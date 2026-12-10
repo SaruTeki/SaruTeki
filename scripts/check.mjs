@@ -44,6 +44,22 @@ for (const ref of refs) {
 }
 
 const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, "profile.json"), "utf8"));
+
+/* Les boutons du README suivent links dans profile.json : même liste, même ordre. */
+const slug = (label) => label.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const declared = cfg.links.map((link) => slug(link.label));
+const shown = refs
+  .map((ref) => ref.match(/^assets\/pill-([a-z0-9-]+)\.svg$/))
+  .filter(Boolean)
+  .map((match) => match[1]);
+if (shown.length !== declared.length) {
+  errors.push(`README : ${shown.length} boutons pour ${declared.length} liens`);
+} else {
+  declared.forEach((name, index) => {
+    if (shown[index] !== name) errors.push(`README : bouton ${index + 1} = ${shown[index]}, attendu ${name}`);
+  });
+}
+
 for (const link of cfg.links) {
   try {
     const res = await fetch(link.url, {
