@@ -117,6 +117,45 @@ function roots() {
   }).join("");
 }
 
+/** Paroi rocheuse latérale et strates. */
+function caveWall() {
+  const left = [];
+  for (let i = 0; i < 14; i += 1) {
+    const x = 6 + i * 23;
+    const top = 470 + rand(i + 4) * 420;
+    const bottom = top + 120 + rand(i + 12) * 320;
+    left.push(
+      `<path d="M${n(x)} ${n(top)} V${n(Math.min(bottom, 1108))}" stroke="#2b4a6c" stroke-opacity="${n(0.05 + rand(i + 20) * 0.09)}" stroke-width="1"/>`,
+    );
+  }
+  const right = [];
+  for (let i = 0; i < 6; i += 1) {
+    const x = 1164 + i * 6;
+    right.push(
+      `<path d="M${n(x)} ${n(520 + rand(i + 5) * 380)} V${n(980 + rand(i + 8) * 120)}" stroke="#2b4a6c" stroke-opacity="${n(0.06 + rand(i + 3) * 0.08)}" stroke-width="1"/>`,
+    );
+  }
+  return `<g>
+      <path d="M0 340 L18 392 L10 470 L22 560 L14 700 L24 860 L16 1010 L26 1120 L0 1180 Z" fill="#050d17" opacity="0.85"/>
+      <path d="M1200 380 L1182 430 L1190 520 L1176 640 L1186 780 L1174 920 L1184 1060 L1172 1180 L1200 1180 Z" fill="#050d17" opacity="0.85"/>
+      ${left.join("")}${right.join("")}
+    </g>`;
+}
+
+/** Piliers brisés qui encadrent la colonne de gauche. */
+function pillars() {
+  const one = (x) => `<g>
+      <path d="M${x - 7} 366 l4 -14 l6 8 l5 -10 l6 16 z" fill="#071120" stroke="#22405e" stroke-opacity="0.7"/>
+      <rect x="${x - 10}" y="366" width="20" height="16" fill="#071120" stroke="#203c58" stroke-opacity="0.8"/>
+      <rect x="${x - 5}" y="382" width="10" height="722" fill="#081422" stroke="#1b3550" stroke-opacity="0.9"/>
+      <rect x="${x - 10}" y="1104" width="20" height="16" fill="#071120" stroke="#203c58" stroke-opacity="0.8"/>
+      <path d="M${x - 10} 1120 h20" stroke="#122a44"/>
+      <path d="M${x - 4} 400 V1096" stroke="#3d6a92" stroke-opacity="0.28"/>
+      <path d="M${x - 5} 560 h10 M${x - 5} 760 h10 M${x - 5} 960 h10" stroke="#16293f"/>
+    </g>`;
+  return one(36) + one(332);
+}
+
 /** Rochers de premier plan, en bas et sur les bords. */
 function foreground() {
   const left = `M0 ${H} V1020 L22 1006 L30 1046 L48 1032 L58 1080 L76 1064 L92 ${H} Z`;
@@ -198,19 +237,33 @@ export function renderEnvironment() {
 
     <!-- brume -->
     <g filter="url(#fog)" opacity="0.9">
-      <ellipse cx="380" cy="392" rx="360" ry="26" fill="#9fd0ee" opacity="0.1">
+      <ellipse cx="380" cy="392" rx="360" ry="26" fill="#9fd0ee" opacity="0.16">
         <animateTransform attributeName="transform" type="translate" values="0 0; 34 0; 0 0" dur="29s" repeatCount="indefinite"/>
       </ellipse>
-      <ellipse cx="880" cy="436" rx="420" ry="30" fill="#9fd0ee" opacity="0.09">
+      <ellipse cx="880" cy="436" rx="420" ry="30" fill="#9fd0ee" opacity="0.14">
         <animateTransform attributeName="transform" type="translate" values="0 0; -28 0; 0 0" dur="34s" repeatCount="indefinite"/>
       </ellipse>
-      <ellipse cx="200" cy="470" rx="300" ry="24" fill="#9fd0ee" opacity="0.08">
+      <ellipse cx="200" cy="470" rx="300" ry="24" fill="#9fd0ee" opacity="0.12">
         <animateTransform attributeName="transform" type="translate" values="0 0; 22 0; 0 0" dur="38s" repeatCount="indefinite"/>
       </ellipse>
     </g>
 
     <!-- vignette -->
     <rect x="0" y="0" width="1200" height="1180" fill="url(#vignette)"/>
+
+    ${caveWall()}
+
+    <!-- brume basse -->
+    <g filter="url(#fog)">
+      <ellipse cx="180" cy="742" rx="250" ry="86" fill="#9fd0ee" opacity="0.16">
+        <animateTransform attributeName="transform" type="translate" values="0 0; 26 0; 0 0" dur="31s" repeatCount="indefinite"/>
+      </ellipse>
+      <ellipse cx="960" cy="980" rx="300" ry="70" fill="#9fd0ee" opacity="0.06">
+        <animateTransform attributeName="transform" type="translate" values="0 0; -22 0; 0 0" dur="37s" repeatCount="indefinite"/>
+      </ellipse>
+    </g>
+
+    ${pillars()}
 
     <!-- premier plan -->
     ${foreground()}

@@ -597,18 +597,6 @@ function renderCard(data, cfg) {
       <stop offset="0.55" stop-color="#3f7fd6" stop-opacity="0.09"/>
       <stop offset="1" stop-color="#2b5a9c" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#0a1426" stop-opacity="0"/>
-      <stop offset="1" stop-color="#050b16" stop-opacity="0.95"/>
-    </linearGradient>
-    <linearGradient id="art-fade-grad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#fff" stop-opacity="1"/>
-      <stop offset="0.97" stop-color="#fff" stop-opacity="1"/>
-      <stop offset="1" stop-color="#fff" stop-opacity="0.4"/>
-    </linearGradient>
-    <mask id="art-fade" maskContentUnits="objectBoundingBox">
-      <rect x="0" y="0" width="1" height="1" fill="url(#art-fade-grad)"/>
-    </mask>
     <filter id="soft-glow" x="-40%" y="-40%" width="180%" height="180%">
       <feGaussianBlur stdDeviation="9"/>
     </filter>
@@ -843,6 +831,14 @@ async function main() {
   }
 
   if (cfg.site) data.site = cfg.site;
+  cfg.labels = {
+    commits: "Contributions",
+    last30: "30 derniers jours",
+    repos: "Dépôts publics",
+    langs: "Langages",
+    other: "Autres",
+    ...(cfg.labels || {}),
+  };
 
   const assets = path.join(ROOT, "assets");
   fs.mkdirSync(assets, { recursive: true });
