@@ -4,7 +4,7 @@
 
 import {
   CARD_W, CARD_H, SERIF, MONO, INK, INK_SOFT, MUTED, CYAN, GOLD, LINE, PANEL, LANGS,
-  esc, n, dayKey, frDate, MONTHS,
+  esc, n, dayKey, shortDate, MONTHS,
 } from "./lib.mjs";
 import { renderEnvironment } from "./environment.mjs";
 
@@ -168,7 +168,7 @@ export function renderCard(data, cfg) {
     })
     .join("");
 
-  const weekdays = ["dim", "lun", "mar", "mer", "jeu", "ven", "sam"]
+  const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
     .map((name, index) =>
       index % 2 === 1
         ? `<text x="${heat.x + 38}" y="${gridY + index * (cell + gap) + 8}" text-anchor="end" font-family="${SERIF}" font-size="11" fill="#6d8bab">${name}</text>`
@@ -178,14 +178,14 @@ export function renderCard(data, cfg) {
 
   const heatLegend = `
     <g transform="translate(${heat.x + 48},${heat.y + heat.h - 22})">
-      <text x="0" y="8" font-family="${SERIF}" font-size="11" fill="#6d8bab">Moins</text>
+      <text x="0" y="8" font-family="${SERIF}" font-size="11" fill="#6d8bab">Less</text>
       ${heatColors
         .map(
           (color, index) =>
             `<rect x="${34 + index * 16}" y="0" width="10" height="10" rx="2.5" fill="${color}"/>`,
         )
         .join("")}
-      <text x="${34 + 5 * 16 + 6}" y="8" font-family="${SERIF}" font-size="11" fill="#6d8bab">Plus</text>
+      <text x="${34 + 5 * 16 + 6}" y="8" font-family="${SERIF}" font-size="11" fill="#6d8bab">More</text>
     </g>`;
 
   /* --- langages --- */
@@ -209,7 +209,7 @@ export function renderCard(data, cfg) {
   const legendItems = segments.map((segment) => ({
     name: segment.name,
     color: segment.color,
-    pct: `${segment.pct.toFixed(1).replace(".", ",")} %`,
+    pct: `${segment.pct.toFixed(1)} %`,
   }));
   const legendRow = (items, y, startX) => {
     let x = startX;
@@ -217,7 +217,7 @@ export function renderCard(data, cfg) {
       .map((item) => {
         const group = `<circle cx="${n(x + 3)}" cy="${y - 3}" r="3" fill="${item.color}"/>
       <text x="${n(x + 12)}" y="${y}" font-family="${SERIF}" font-size="12.5" fill="${INK_SOFT}">${esc(item.name)}</text>
-      <text x="${n(x + 12 + item.name.length * 6.5)}" y="${y}" font-family="${MONO}" font-size="10.5" fill="${MUTED}">${esc(item.pct)}</text>`;
+      <text x="${n(x + 15 + item.name.length * 6.5)}" y="${y}" font-family="${MONO}" font-size="10.5" fill="${MUTED}">${esc(item.pct)}</text>`;
         x += 14 + item.name.length * 6.5 + 50;
         return group;
       })
@@ -402,7 +402,7 @@ export function renderCard(data, cfg) {
     <path d="M92 818 H276" stroke="${LINE}"/>
     <text x="184" y="858" text-anchor="middle" font-family="${SERIF}" font-size="11.5" fill="${MUTED}" letter-spacing="2.2">PROFILE</text>
     ${site ? `<text x="184" y="888" text-anchor="middle" font-family="${MONO}" font-size="11.5" fill="#93aecb">${esc(site)}</text>` : ""}
-    <text x="184" y="912" text-anchor="middle" font-family="${MONO}" font-size="11.5" fill="#6d8bab">${esc(frDate(today))}</text>
+    <text x="184" y="912" text-anchor="middle" font-family="${MONO}" font-size="11.5" fill="#6d8bab">${esc(shortDate(today))}</text>
 
     <circle cx="184" cy="1012" r="74" fill="url(#lantern)" class="flicker"/>
     <g transform="translate(184,1018)" stroke="${GOLD}" stroke-opacity="0.75" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
@@ -439,18 +439,18 @@ export function renderCard(data, cfg) {
     ${frame(heat)}
     <path d="M${heat.x + 28} 652 h6 v-9 h4 v9 h6" fill="none" stroke="${CYAN}" stroke-opacity="0.7" stroke-width="1.3"/>
     <text x="${heat.x + 50}" y="654" font-family="${SERIF}" font-size="12.5" fill="${INK_SOFT}" letter-spacing="2">CONTRIBUTIONS</text>
-    <text x="${heat.x + heat.w - 28}" y="654" text-anchor="end" font-family="${SERIF}" font-size="11" fill="${MUTED}">${new Intl.NumberFormat("fr-FR").format(data.commits)} contributions · 12 derniers mois</text>
+    <text x="${heat.x + heat.w - 28}" y="654" text-anchor="end" font-family="${SERIF}" font-size="11" fill="${MUTED}">${new Intl.NumberFormat("en-US").format(data.commits)} contributions · last 12 months</text>
     ${monthCells}
     ${weekdays}
     ${cells}
     ${heatLegend}
 
-    <!-- panneau langages -->
+    <!-- languages panel -->
     ${frame(langPanel)}
     <text x="${langPanel.x + 28}" y="${langPanel.y + 34}" font-family="${SERIF}" font-size="12.5" fill="${INK_SOFT}" letter-spacing="2">${esc(labels.langs.toUpperCase())}</text>
     ${langBar}
     ${legend}
-    <text x="${langPanel.x + langPanel.w - 28}" y="${langPanel.y + 34}" text-anchor="end" font-family="${SERIF}" font-size="11" fill="${MUTED}">${data.languages.count} langages</text>
+    <text x="${langPanel.x + langPanel.w - 28}" y="${langPanel.y + 34}" text-anchor="end" font-family="${SERIF}" font-size="11" fill="${MUTED}">${data.languages.count} languages</text>
 
     <!-- bas de carte -->
     <path d="M360 1092 H840" stroke="${LINE}" stroke-opacity="0.8"/>

@@ -56,9 +56,9 @@ export function addDays(date, days) {
   return copy;
 }
 
-export function frDate(date) {
+export function shortDate(date) {
   return date
-    .toLocaleDateString("fr-FR", {
+    .toLocaleDateString("en-GB", {
       day: "numeric",
       month: "short",
       year: "numeric",
@@ -67,7 +67,7 @@ export function frDate(date) {
     .replace(".", "");
 }
 
-export const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** 52 semaines de 7 jours (dimanche -> samedi), plus les totaux. */
 export function buildWeeks(eventDays) {

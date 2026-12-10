@@ -38,9 +38,9 @@
   ],
   "labels": {
     "commits": "Contributions",
-    "last30": "30 derniers jours",
-    "repos": "Dépôts publics",
-    "langs": "Langages",
-    "other": "Autres"
+    "last30": "Last 30 days",
+    "repos": "Public repos",
+    "langs": "Languages",
+    "other": "Other"
   }
 }

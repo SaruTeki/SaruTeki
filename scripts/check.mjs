@@ -25,7 +25,7 @@ for (const match of svg.matchAll(/url\(#([^)]+)\)/g)) {
   if (!ids.has(match[1])) errors.push(`référence manquante : url(#${match[1]})`);
 }
 
-const pcts = [...svg.matchAll(/>(\d+,\d) %</g)].map((match) => Number(match[1].replace(",", ".")));
+const pcts = [...svg.matchAll(/>(\d+[.,]\d) %</g)].map((match) => Number(match[1].replace(",", ".")));
 if (pcts.length) {
   const sum = pcts.reduce((total, value) => total + value, 0);
   if (Math.abs(sum - 100) > 0.3) errors.push(`somme des langages : ${sum.toFixed(1)} %`);
