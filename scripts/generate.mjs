@@ -516,6 +516,8 @@ async function main() {
     }
   }
 
+  if (cfg.site) data.site = cfg.site;
+
   const assets = path.join(ROOT, "assets");
   fs.mkdirSync(assets, { recursive: true });
 

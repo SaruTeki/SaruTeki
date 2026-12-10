@@ -1,11 +1,12 @@
 {
   "login": "SaruTeki",
   "badge": "ONLY",
+  "site": "https://github.com/SaruTeki",
   "links": [
     { "label": "Site", "url": "https://github.com/SaruTeki" },
-    { "label": "Discord", "url": "https://discord.gg/exemple" },
-    { "label": "YouTube", "url": "https://youtube.com/@exemple" },
-    { "label": "Steam", "url": "https://steamcommunity.com/id/exemple" }
+    { "label": "Discord", "url": "https://discord.com/users/282203638540009482" },
+    { "label": "YouTube", "url": "https://www.youtube.com/channel/UCVpK9dEJY-ofXRN8BEyGGTw" },
+    { "label": "Steam", "url": "https://steamcommunity.com/profiles/76561198437413838" }
   ],
   "labels": {
     "commits": "COMMITS",
