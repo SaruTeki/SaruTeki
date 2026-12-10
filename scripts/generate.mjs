@@ -510,7 +510,7 @@ function renderCard(data, cfg) {
   const legendItems = segments.map((segment) => ({
     name: segment.name,
     color: segment.color,
-    pct: `%${segment.pct.toFixed(1).replace(".", ",")}`,
+    pct: `${segment.pct.toFixed(1).replace(".", ",")} %`,
   }));
   const legendRow = (items, y, startX) => {
     let x = startX;
@@ -529,6 +529,8 @@ function renderCard(data, cfg) {
     ${legendRow(legendItems.slice(3), langPanel.y + 130, langPanel.x + 28)}`
     : `<text x="${langPanel.x + 28}" y="${langPanel.y + 104}" font-family="${SERIF}" font-size="11.5" fill="${MUTED}">Aucune donnée de langage pour l'instant.</text>`;
 
+  const nameSize = data.login.length > 10 ? 72 : data.login.length > 8 ? 84 : 98;
+
   /* --- technique --- */
   const techNames = data.languages.head.map((item) => item.name).slice(0, 5);
   const techChips = techNames
@@ -545,18 +547,15 @@ function renderCard(data, cfg) {
     const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
     return value - Math.floor(value);
   };
-  const dust = Array.from({ length: 30 }, (_, index) => {
+  const dust = Array.from({ length: 36 }, (_, index) => {
     const x = n(30 + rnd(index + 1) * (CARD_W - 60));
-    const y = n(80 + rnd(index + 7) * (CARD_H - 200));
-    const radius = n(0.6 + rnd(index + 13) * 1.4);
-    const opacity = n(0.08 + rnd(index + 19) * 0.26);
-    const duration = n(7 + rnd(index + 23) * 7);
-    const delay = n(rnd(index + 29) * 9);
-    const twinkle =
-      index % 3 === 0
-        ? `<animate attributeName="opacity" values="${opacity};${n(opacity * 2.4)};${opacity}" dur="${duration}s" begin="-${delay}s" repeatCount="indefinite"/>`
-        : "";
-    return `<circle cx="${x}" cy="${y}" r="${radius}" fill="#d8ecff" opacity="${opacity}">${twinkle}</circle>`;
+    const y = n(90 + rnd(index + 7) * (CARD_H - 220));
+    const radius = n(0.7 + rnd(index + 13) * 1.7);
+    const opacity = n(0.16 + rnd(index + 19) * 0.34);
+    const rise = n(30 + rnd(index + 23) * 54);
+    const duration = n(9 + rnd(index + 29) * 8);
+    const delay = n(rnd(index + 31) * 9);
+    return `<circle cx="${x}" cy="${y}" r="${radius}" fill="#d8ecff" opacity="${opacity}"><animateTransform attributeName="transform" type="translate" values="0 0; ${n(rise * 0.3)} ${n(-rise)}; 0 ${n(-rise)}" dur="${n(duration * 1.15)}s" begin="-${delay}s" repeatCount="indefinite"/><animate attributeName="opacity" values="${opacity};${opacity};0;0" keyTimes="0;0.78;0.96;1" dur="${n(duration * 1.15)}s" begin="-${delay}s" repeatCount="indefinite"/></circle>`;
   }).join("");
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_W}" height="${CARD_H}" viewBox="0 0 ${CARD_W} ${CARD_H}" role="img" aria-label="Profil de ${esc(data.login)}">
@@ -618,6 +617,14 @@ function renderCard(data, cfg) {
       <stop offset="0" stop-color="#10233a"/>
       <stop offset="1" stop-color="#050c16"/>
     </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.62"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="name-mask" maskUnits="userSpaceOnUse" x="0" y="90" width="${CARD_W}" height="180">
+      <text x="700" y="212" text-anchor="middle" font-family="${SERIF}" font-size="${nameSize}" font-weight="500" letter-spacing="2" fill="#ffffff">${esc(data.login)}</text>
+    </mask>
     <clipPath id="card-clip">
       <rect x="0" y="0" width="${CARD_W}" height="${CARD_H}" rx="6"/>
     </clipPath>
@@ -631,7 +638,9 @@ function renderCard(data, cfg) {
     <circle cx="700" cy="180" r="330" fill="url(#halo)" opacity="0.4"/>
 
     <!-- emblème -->
-    <circle cx="${emblemCx}" cy="${emblemCy}" r="152" fill="url(#halo)" opacity="0.6"/>
+    <circle cx="${emblemCx}" cy="${emblemCy}" r="152" fill="url(#halo)" opacity="0.6">
+      <animate attributeName="opacity" values="0.42;0.72;0.42" dur="5.5s" begin="-1.4s" repeatCount="indefinite"/>
+    </circle>
     <circle cx="${emblemCx}" cy="${emblemCy}" r="120" fill="#040c18" opacity="0.9"/>
     <circle cx="${emblemCx}" cy="${emblemCy}" r="96" fill="url(#mask-glow)"/>
     ${tickRing}
@@ -646,8 +655,13 @@ function renderCard(data, cfg) {
     ${emblemStuds}
 
     <!-- nom -->
-    <text x="700" y="212" text-anchor="middle" font-family="${SERIF}" font-size="${data.login.length > 10 ? 72 : data.login.length > 8 ? 84 : 98}" font-weight="500" fill="${CYAN}" opacity="0.3" filter="url(#soft-glow)" letter-spacing="2">${esc(data.login)}</text>
-    <text x="700" y="212" text-anchor="middle" font-family="${SERIF}" font-size="${data.login.length > 10 ? 72 : data.login.length > 8 ? 84 : 98}" font-weight="500" fill="url(#name-fill)" letter-spacing="2">${esc(data.login)}</text>
+    <text x="700" y="212" text-anchor="middle" font-family="${SERIF}" font-size="${nameSize}" font-weight="500" fill="${CYAN}" opacity="0.3" filter="url(#soft-glow)" letter-spacing="2">${esc(data.login)}</text>
+    <text x="700" y="212" text-anchor="middle" font-family="${SERIF}" font-size="${nameSize}" font-weight="500" fill="url(#name-fill)" letter-spacing="2">${esc(data.login)}</text>
+    <g mask="url(#name-mask)">
+      <rect x="-300" y="108" width="160" height="156" fill="url(#shine)" transform="skewX(-14)">
+        <animate attributeName="x" values="-300;1020;1020" keyTimes="0;0.42;1" dur="7.5s" begin="-1.1s" repeatCount="indefinite"/>
+      </rect>
+    </g>
     <path d="M470 250 H640" stroke="#5f8fb8" stroke-opacity="0.45"/>
     <path d="M700 244 l6 6 l-6 6 l-6 -6 z" fill="${CYAN}" fill-opacity="0.7"/>
     <path d="M760 250 H930" stroke="#5f8fb8" stroke-opacity="0.45"/>
@@ -682,7 +696,9 @@ function renderCard(data, cfg) {
     ${site ? `<text x="184" y="888" text-anchor="middle" font-family="${MONO}" font-size="11.5" fill="#93aecb">${esc(site)}</text>` : ""}
     <text x="184" y="912" text-anchor="middle" font-family="${MONO}" font-size="11.5" fill="#6d8bab">${esc(frDate(today))}</text>
 
-    <circle cx="184" cy="1012" r="74" fill="url(#lantern)"/>
+    <circle cx="184" cy="1012" r="74" fill="url(#lantern)">
+      <animate attributeName="opacity" values="0.75;1;0.82;1;0.75" dur="4.2s" begin="-0.9s" repeatCount="indefinite"/>
+    </circle>
     <g transform="translate(184,1018)" stroke="${GOLD}" stroke-opacity="0.75" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
       <path d="M-7 -30 h14M-7 -30 v5M7 -30 v5"/>
       <path d="M-9 -25 h18 l-2 28 h-14 z"/>

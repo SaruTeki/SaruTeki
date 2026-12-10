@@ -238,13 +238,13 @@ export function renderEnvironment() {
     <!-- brume -->
     <g filter="url(#fog)" opacity="0.9">
       <ellipse cx="380" cy="392" rx="360" ry="26" fill="#9fd0ee" opacity="0.16">
-        <animateTransform attributeName="transform" type="translate" values="0 0; 34 0; 0 0" dur="29s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" values="0 0; 78 0; 0 0" dur="21s" repeatCount="indefinite"/>
       </ellipse>
       <ellipse cx="880" cy="436" rx="420" ry="30" fill="#9fd0ee" opacity="0.14">
-        <animateTransform attributeName="transform" type="translate" values="0 0; -28 0; 0 0" dur="34s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" values="0 0; -64 0; 0 0" dur="25s" repeatCount="indefinite"/>
       </ellipse>
       <ellipse cx="200" cy="470" rx="300" ry="24" fill="#9fd0ee" opacity="0.12">
-        <animateTransform attributeName="transform" type="translate" values="0 0; 22 0; 0 0" dur="38s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" values="0 0; 54 0; 0 0" dur="27s" repeatCount="indefinite"/>
       </ellipse>
     </g>
 
@@ -256,10 +256,10 @@ export function renderEnvironment() {
     <!-- brume basse -->
     <g filter="url(#fog)">
       <ellipse cx="180" cy="742" rx="250" ry="86" fill="#9fd0ee" opacity="0.16">
-        <animateTransform attributeName="transform" type="translate" values="0 0; 26 0; 0 0" dur="31s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" values="0 0; 46 0; 0 0" dur="23s" repeatCount="indefinite"/>
       </ellipse>
       <ellipse cx="960" cy="980" rx="300" ry="70" fill="#9fd0ee" opacity="0.06">
-        <animateTransform attributeName="transform" type="translate" values="0 0; -22 0; 0 0" dur="37s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" values="0 0; -40 0; 0 0" dur="26s" repeatCount="indefinite"/>
       </ellipse>
     </g>
 
