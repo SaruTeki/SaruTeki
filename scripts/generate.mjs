@@ -504,7 +504,16 @@ async function main() {
         'Renseigne "login" dans profile.json, ou lance : node scripts/generate.mjs --user monpseudo',
       );
     }
-    data = token ? await viaGraphQL(login, token) : await viaREST(login);
+    if (token) {
+      try {
+        data = await viaGraphQL(login, token);
+      } catch (error) {
+        console.warn(`GraphQL indisponible (${error.message}), repli sur l'API publique.`);
+        data = await viaREST(login);
+      }
+    } else {
+      data = await viaREST(login);
+    }
   }
 
   const assets = path.join(ROOT, "assets");
