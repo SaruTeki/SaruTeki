@@ -1,7 +1,7 @@
 # Carte de profil GitHub
 
 Une carte de statistiques dans le style de la capture : pseudo en gros, tête
-en pointillé à droite, commits, dépôts, courbe de 52 semaines, barre de
+en pointillé à droite, contributions, dépôts, courbe de 52 semaines, barre de
 langages et boutons de liens.
 
 Tout est généré en SVG par des scripts sans dépendance (Node pour la carte,
@@ -29,8 +29,8 @@ scripts/halftone.py
 .github/workflows/card.yml
 ```
 
-`scripts/ascii.py` est une autre option d'art (voir §5), elle n'est pas
-nécessaire à la carte.
+`preview.html` et `apercu-carte.png` sont des fichiers locaux : le script les
+recrée, ils ne sont pas versionnés.
 
 ## 3. Régler le profil
 
@@ -43,6 +43,9 @@ Ouvre `profile.json` :
 | `site` | l'adresse affichée sous le nom |
 | `links` | boutons du bas : libellé + URL |
 | `labels` | textes des statistiques |
+
+`labels.commits` compte les contributions des 52 dernières semaines, comme
+la courbe. `labels.last30` compte les 30 derniers jours.
 
 Les fichiers `assets/pill-*.svg` portent le nom du libellé en minuscules.
 Si tu changes un libellé, renomme aussi le fichier et la ligne du `README.md`.
@@ -78,18 +81,7 @@ python scripts/halftone.py assets/art-head.webp -o assets/art-dots.svg \
   --gamma 0.8 --min 0.14 --contrast 1.7 --crop 0.11,0.06,0.82,0.86
 ```
 
-## 5. Autre option : art ASCII
-
-```bash
-python scripts/ascii.py ma-photo.jpg -o assets/ascii.txt
-```
-
-Options : `-w 62` (largeur en caractères), `--chars " .:-+x#"` (jeu de
-caractères), `--crop`, `--gamma` (inférieur à 1 relève les ombres),
-`--levels`, `--invert`. La carte n'utilise pas ce fichier : c'est un outil
-séparé, pour un autre usage.
-
-## 6. Générer la carte en local (facultatif)
+## 5. Générer la carte en local (facultatif)
 
 ```bash
 node scripts/generate.mjs --user ton-pseudo                 # données publiques
@@ -99,7 +91,7 @@ node scripts/generate.mjs --demo                            # aperçu sans rése
 
 Ouvre `preview.html` dans le navigateur pour voir le résultat.
 
-## 7. Automatiser la mise à jour
+## 6. Automatiser la mise à jour
 
 `.github/workflows/card.yml` régénère la carte à chaque `push` et chaque nuit.
 
@@ -111,7 +103,7 @@ Sans ce réglage, le workflow ne peut pas publier le nouveau `assets/card.svg`.
 ## Notes
 
 - Avec le `GITHUB_TOKEN` du workflow, la carte compte aussi les **dépôts privés**
-  et les commits privés. Sans token, seuls les dépôts publics sont comptés.
+  et les contributions privées. Sans token, seuls les dépôts publics sont comptés.
 - Les liens dans une image SVG ne sont pas cliquables sur GitHub : les boutons du bas
   sont donc des images séparées, entourées de balises `<a>` dans le `README.md`.
 - GitHub n'affiche pas les polices externes dans les SVG : la carte utilise les polices

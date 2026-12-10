@@ -91,7 +91,8 @@ function buildWeeks(eventDays) {
   const last30 = eventDays
     .filter((day) => day.date > dayKey(addDays(today, -30)))
     .reduce((sum, day) => sum + day.count, 0);
-  return { weeks, last30 };
+  const total = weeks.reduce((sum, week) => sum + week.count, 0);
+  return { weeks, last30, total };
 }
 
 function topLanguages(byBytes) {
@@ -131,7 +132,6 @@ query ($login: String!) {
     all: repositories(ownerAffiliations: OWNER) { totalCount }
     priv: repositories(ownerAffiliations: OWNER, privacy: PRIVATE) { totalCount }
     contributionsCollection {
-      totalCommitContributions
       contributionCalendar {
         weeks { contributionDays { date contributionCount } }
       }
@@ -171,14 +171,14 @@ async function viaGraphQL(login, token) {
   const eventDays = user.contributionsCollection.contributionCalendar.weeks.flatMap((week) =>
     week.contributionDays.map((day) => ({ date: day.date, count: day.contributionCount })),
   );
-  const { weeks, last30 } = buildWeeks(eventDays);
+  const { weeks, last30, total } = buildWeeks(eventDays);
 
   return {
     login: user.login,
     name: user.name || user.login,
     bio: user.bio || "",
     site: user.websiteUrl || "",
-    commits: user.contributionsCollection.totalCommitContributions,
+    commits: total,
     last30,
     repos: user.all.totalCount,
     privateRepos: user.priv.totalCount,
@@ -206,26 +206,24 @@ async function viaREST(login) {
   }
 
   let eventDays = [];
-  let commits = 0;
   try {
     const calendar = await json(
       `https://github-contributions-api.jogruber.de/v4/${login}?y=last`,
       "",
     );
     eventDays = calendar.contributions.map((day) => ({ date: day.date, count: day.count }));
-    commits = Object.values(calendar.total).reduce((sum, value) => sum + value, 0);
   } catch {
     /* pas de calendrier : la courbe reste vide */
   }
 
-  const { weeks, last30 } = buildWeeks(eventDays);
+  const { weeks, last30, total } = buildWeeks(eventDays);
 
   return {
     login: user.login,
     name: user.name || user.login,
     bio: user.bio || "",
     site: user.blog || "",
-    commits,
+    commits: total,
     last30,
     repos: user.public_repos,
     privateRepos: 0,
@@ -241,19 +239,20 @@ function demoData(cfg) {
   ];
   const today = new Date(`${dayKey(new Date())}T00:00:00Z`);
   const lastSunday = addDays(today, -today.getUTCDay());
+  const weeks = counts.slice(-52).map((count, index) => ({
+    start: dayKey(addDays(lastSunday, -(51 - index) * 7)),
+    count,
+  }));
   return {
     login: cfg.login === "VOTRE-PSEUDO" ? "votre-pseudo" : cfg.login,
     name: "Ton nom affiché",
     bio: "",
     site: "https://exemple.com",
-    commits: 374,
-    last30: 123,
+    commits: weeks.reduce((sum, week) => sum + week.count, 0),
+    last30: counts.slice(-5).reduce((sum, count) => sum + count, 0),
     repos: 25,
     privateRepos: 24,
-    weeks: counts.slice(-52).map((count, index) => ({
-      start: dayKey(addDays(lastSunday, -(51 - index) * 7)),
-      count,
-    })),
+    weeks,
     languages: {
       head: [
         { name: "JavaScript", pct: 44.0 },
@@ -318,7 +317,10 @@ function renderCard(data, cfg, dots) {
 
   const bars = data.weeks
     .map((week, index) => {
-      if (week.count <= 0) return "";
+      if (week.count <= 0) {
+        const dotX = n(PAD + index * step + step / 2 - 1.5);
+        return `<rect x="${dotX}" y="${baseline - 4}" width="3" height="3" rx="1.5" fill="#22222c"/>`;
+      }
       const ratio = week.count / max;
       const height = Math.max(6, Math.round(ratio * (baseline - plotTop)));
       const x = n(PAD + index * step + (step - barW) / 2);
