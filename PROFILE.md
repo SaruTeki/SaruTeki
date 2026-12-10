@@ -6,25 +6,22 @@ Ces réglages se font sur github.com, pas dans ce dépôt. Copie-colle les texte
 
 Settings → Public profile → **Bio** (160 caractères maximum).
 
-Version courte (111 caractères) :
-
-```
-The Lost Developer. I build small, careful tools: Discord plugins, offline transcription, game-like interfaces.
-```
-
-Version complète (132 caractères) :
+**Prends cette version** (132 caractères) : elle nomme tes deux projets et tes
+deux langages.
 
 ```
 The Lost Developer. I build small, careful tools: Discord plugins, offline transcription, game-like interfaces. TypeScript & Python.
 ```
 
-Version directe (114 caractères) :
+Deux variantes, si tu préfères plus court :
+
+```
+The Lost Developer. I build small, careful tools: Discord plugins, offline transcription, game-like interfaces.
+```
 
 ```
 The Lost Developer — building small, careful tools for Discord, Windows and games. TypeScript, Python, PowerShell.
 ```
-
-Choisis-en une. La première est la plus proche de ta carte.
 
 ## Nom affiché
 
@@ -50,14 +47,8 @@ Settings → Public profile → **Social accounts** :
 
 ## Site web
 
-Le champ **Website** du profil et le bouton « Website » du README attendent la
-même adresse. Quand ton site existe :
-
-1. Settings → Public profile → **Website** : colle l'URL.
-2. `profile.json` : ajoute en tête de `links`
-   `{ "label": "Website", "url": "https://…", "icon": "site" }`.
-3. Relance `node scripts/generate.mjs` ou pousse un commit : l'Action régénère
-   le bouton et le README doit le réafficher.
+Le champ **Website** du profil et le bouton du README attendent la même adresse.
+La procédure complète est dans `SETUP.md`, section « Notes ».
 
 ## Photo de profil
 
