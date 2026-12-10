@@ -555,10 +555,23 @@ function renderCard(data, cfg) {
     const rise = n(30 + rnd(index + 23) * 54);
     const duration = n(9 + rnd(index + 29) * 8);
     const delay = n(rnd(index + 31) * 9);
-    return `<circle cx="${x}" cy="${y}" r="${radius}" fill="#d8ecff" opacity="${opacity}"><animateTransform attributeName="transform" type="translate" values="0 0; ${n(rise * 0.3)} ${n(-rise)}; 0 ${n(-rise)}" dur="${n(duration * 1.15)}s" begin="-${delay}s" repeatCount="indefinite"/><animate attributeName="opacity" values="${opacity};${opacity};0;0" keyTimes="0;0.78;0.96;1" dur="${n(duration * 1.15)}s" begin="-${delay}s" repeatCount="indefinite"/></circle>`;
+    return `<circle cx="${x}" cy="${y}" r="${radius}" fill="#d8ecff" opacity="${opacity}" class="dust" style="--o:${opacity};--r:${rise}px;--d:${n(duration * 1.15)}s;--delay:-${delay}s"/>`;
   }).join("");
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_W}" height="${CARD_H}" viewBox="0 0 ${CARD_W} ${CARD_H}" role="img" aria-label="Profil de ${esc(data.login)}">
+  <style>
+    .sweep { transform: translateX(-360px); animation: sweep 7.5s ease-in-out infinite; }
+    .breathe { animation: breathe 5.5s ease-in-out infinite; }
+    .flicker { animation: flicker 4.2s ease-in-out infinite; }
+    .dust { animation: rise var(--d) linear infinite; animation-delay: var(--delay); }
+    .fog { animation: drift var(--d) ease-in-out infinite; animation-delay: var(--delay); }
+    @keyframes sweep { 0% { transform: translateX(-360px); } 42% { transform: translateX(1020px); } 100% { transform: translateX(1020px); } }
+    @keyframes breathe { 0%, 100% { opacity: 0.42; } 50% { opacity: 0.72; } }
+    @keyframes flicker { 0%, 100% { opacity: 0.78; } 30% { opacity: 1; } 55% { opacity: 0.84; } 80% { opacity: 1; } }
+    @keyframes rise { 0% { transform: translateY(0); opacity: var(--o); } 78% { opacity: var(--o); } 96%, 100% { transform: translateY(calc(var(--r) * -1)); opacity: 0; } }
+    @keyframes drift { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(var(--dx)); } }
+    @media (prefers-reduced-motion: reduce) { .sweep, .breathe, .flicker, .dust, .fog { animation: none; } }
+  </style>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0.2" y2="1">
       <stop offset="0" stop-color="#0a1426"/>
@@ -638,9 +651,7 @@ function renderCard(data, cfg) {
     <circle cx="700" cy="180" r="330" fill="url(#halo)" opacity="0.4"/>
 
     <!-- emblème -->
-    <circle cx="${emblemCx}" cy="${emblemCy}" r="152" fill="url(#halo)" opacity="0.6">
-      <animate attributeName="opacity" values="0.42;0.72;0.42" dur="5.5s" begin="-1.4s" repeatCount="indefinite"/>
-    </circle>
+    <circle cx="${emblemCx}" cy="${emblemCy}" r="152" fill="url(#halo)" opacity="0.6" class="breathe"/>
     <circle cx="${emblemCx}" cy="${emblemCy}" r="120" fill="#040c18" opacity="0.9"/>
     <circle cx="${emblemCx}" cy="${emblemCy}" r="96" fill="url(#mask-glow)"/>
     ${tickRing}
@@ -658,9 +669,7 @@ function renderCard(data, cfg) {
     <text x="700" y="212" text-anchor="middle" font-family="${SERIF}" font-size="${nameSize}" font-weight="500" fill="${CYAN}" opacity="0.3" filter="url(#soft-glow)" letter-spacing="2">${esc(data.login)}</text>
     <text x="700" y="212" text-anchor="middle" font-family="${SERIF}" font-size="${nameSize}" font-weight="500" fill="url(#name-fill)" letter-spacing="2">${esc(data.login)}</text>
     <g mask="url(#name-mask)">
-      <rect x="-300" y="108" width="160" height="156" fill="url(#shine)" transform="skewX(-14)">
-        <animate attributeName="x" values="-300;1020;1020" keyTimes="0;0.42;1" dur="7.5s" begin="-1.1s" repeatCount="indefinite"/>
-      </rect>
+      <g transform="skewX(-14)"><rect x="0" y="108" width="160" height="156" fill="url(#shine)" class="sweep"/></g>
     </g>
     <path d="M470 250 H640" stroke="#5f8fb8" stroke-opacity="0.45"/>
     <path d="M700 244 l6 6 l-6 6 l-6 -6 z" fill="${CYAN}" fill-opacity="0.7"/>
@@ -696,9 +705,7 @@ function renderCard(data, cfg) {
     ${site ? `<text x="184" y="888" text-anchor="middle" font-family="${MONO}" font-size="11.5" fill="#93aecb">${esc(site)}</text>` : ""}
     <text x="184" y="912" text-anchor="middle" font-family="${MONO}" font-size="11.5" fill="#6d8bab">${esc(frDate(today))}</text>
 
-    <circle cx="184" cy="1012" r="74" fill="url(#lantern)">
-      <animate attributeName="opacity" values="0.75;1;0.82;1;0.75" dur="4.2s" begin="-0.9s" repeatCount="indefinite"/>
-    </circle>
+    <circle cx="184" cy="1012" r="74" fill="url(#lantern)" class="flicker"/>
     <g transform="translate(184,1018)" stroke="${GOLD}" stroke-opacity="0.75" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
       <path d="M-7 -30 h14M-7 -30 v5M7 -30 v5"/>
       <path d="M-9 -25 h18 l-2 28 h-14 z"/>

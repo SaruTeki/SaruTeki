@@ -98,6 +98,8 @@ Dans le dépôt : **Settings → Actions → General → Workflow permissions**
   `MONO` pour les données techniques.
 - Panneaux : coins coupés, filet intérieur, clous d'angle (`frame`).
 - Fond : voûte, lune, ville, brume animée, poussière, vignette.
+- Animations : CSS `@keyframes` dans le SVG (balayage du nom, halo, lanterne,
+  poussière, brume), désactivées si le système demande moins de mouvement.
 
 ## Notes
 
