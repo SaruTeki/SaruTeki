@@ -11,11 +11,6 @@
   "site": "https://github.com/SaruTeki",
   "links": [
     {
-      "label": "Website",
-      "url": "https://github.com/SaruTeki",
-      "icon": "site"
-    },
-    {
       "label": "Discord",
       "url": "https://discord.com/users/282203638540009482",
       "icon": "discord"

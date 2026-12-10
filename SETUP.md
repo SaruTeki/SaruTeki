@@ -22,8 +22,12 @@ pseudo et qu'il est **public**.
 README.md
 profile.json
 assets/            (card.svg, divider.svg, art-head.webp, pill-*.svg)
-scripts/generate.mjs
-scripts/environment.mjs
+scripts/generate.mjs      (commande)
+scripts/lib.mjs           (données, palette, GitHub)
+scripts/card.mjs          (dessin de la carte)
+scripts/assets.mjs        (boutons, séparateur, aperçu)
+scripts/environment.mjs   (décor)
+scripts/check.mjs         (contrôles avant publication)
 scripts/halftone.py       (optionnel, pour un art en pointillé)
 .github/workflows/card.yml
 ```
@@ -83,7 +87,16 @@ node scripts/generate.mjs --demo                            # aperçu sans rése
 
 Ouvre `preview.html` dans le navigateur.
 
-## 6. Automatiser
+## 6. Vérifier avant de publier
+
+```bash
+node scripts/check.mjs
+```
+
+Le script contrôle la structure du SVG, les références `url(#…)`, la somme des
+pourcentages et les liens du profil. L'Action l'exécute avant chaque publication.
+
+## 7. Automatiser
 
 `.github/workflows/card.yml` régénère la carte à chaque `push` et deux fois par jour.
 
@@ -105,8 +118,9 @@ Dans le dépôt : **Settings → Actions → General → Workflow permissions**
 
 - La carte est une image : sous 400 px de large, son texte devient trop petit.
   Le bloc texte du README (slogan, pile, liens) porte alors l'information.
-- Le bouton Website pointe pour l'instant vers le profil GitHub. Remplace
-  `links[0].url` dès que ton site existe.
+- Le bouton Website a été retiré : il menait au profil GitHub. Ajoute un lien
+  `{ "label": "Website", "url": "https://…", "icon": "site" }` dans `profile.json`
+  dès que ton site existe, puis relance la génération.
 
 - Avec le `GITHUB_TOKEN` du workflow, la carte compte aussi les dépôts privés.
 - Les liens dans une image SVG ne sont pas cliquables sur GitHub : les cinq

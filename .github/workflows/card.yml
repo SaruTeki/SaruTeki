@@ -31,6 +31,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/generate.mjs
 
+      - name: Vérifier la carte
+        run: node scripts/check.mjs
+
       - name: Publier si la carte a changé
         run: |
           git config user.name "github-actions[bot]"
