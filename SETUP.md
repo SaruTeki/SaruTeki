@@ -3,6 +3,9 @@
 Une carte de statistiques dans le style de la capture : pseudo en gros, art ASCII,
 commits, dépôts, courbe de 52 semaines, barre de langages et boutons de liens.
 
+La carte mesure 1200 × 760. L'art ASCII est atténué en haut et en bas par un masque
+SVG, et un halo bleu froid se place derrière lui.
+
 Tout est généré en SVG par un script Node. Aucune dépendance à installer.
 
 ## 1. Créer le dépôt spécial
@@ -41,14 +44,31 @@ Ouvre `profile.json` :
 Les fichiers `assets/pill-*.svg` portent le nom du libellé en minuscules.
 Si tu changes un libellé, renomme aussi le fichier et la ligne du `README.md`.
 
-## 4. Mettre ta photo en art ASCII
+## 4. Mettre ton image en art ASCII
 
 ```bash
 python scripts/ascii.py ma-photo.jpg -o assets/ascii.txt
 ```
 
-Options : `-w 44` (largeur en caractères), `--invert` (si le fond est clair).
-Sans photo, `assets/ascii.txt` contient un motif de remplacement.
+Options :
+
+| Option | Effet |
+| --- | --- |
+| `-w 51` | largeur en caractères |
+| `--crop 0.05,0.04,0.9,0.84` | cadrage : gauche, haut, largeur, hauteur (0 à 1) |
+| `--gamma 0.44` | inférieur à 1 relève les ombres (utile sur une image sombre) |
+| `--levels 1,99` | resserre le contraste |
+| `--chars " .:-+x#"` | jeu de caractères, du plus sombre au plus clair |
+| `--invert` | inverse les tons (fond clair) |
+
+Commande utilisée pour la carte actuelle (image source `assets/art-source.webp`) :
+
+```bash
+python scripts/ascii.py assets/art-source.webp -o assets/ascii.txt \
+  -w 51 --crop 0.05,0.04,0.9,0.84 --gamma 0.44 --levels 1,99 --chars " .:-+x#"
+```
+
+Sans image, `assets/ascii.txt` contient un motif de remplacement.
 
 ## 5. Générer la carte en local (facultatif)
 
