@@ -16,14 +16,20 @@ function icon(slug) {
   return ICONS[slug] ?? ICONS.site;
 }
 
-/* Rangée compacte : les cinq boutons doivent tenir sur une seule ligne
-   dans la colonne du README, même sur un écran moyen. */
-const PILL_HEIGHT = 38;
-const LABEL_SIZE = 12;
-const CHAR_W = 7.5;
+/* Rangée compacte : les cinq boutons tiennent sur une seule ligne dans la
+   colonne du README. Icône et libellé sont centrés ensemble, sans flèche. */
+const PILL_HEIGHT = 40;
+const LABEL_SIZE = 13;
+const PAD = 13;
+const ICON = 16;
+const GAP = 6;
+
+/* Largeurs mesurées à 13 px ; l'estimation sert à un nouveau libellé. */
+const LABEL_W = { Website: 49, Discord: 48, YouTube: 55, Steam: 37, GitHub: 46 };
 
 function pillWidth(label) {
-  return Math.round(26 + label.length * CHAR_W + 22);
+  const text = LABEL_W[label] ?? Math.round(label.length * 7.6);
+  return Math.round(PAD * 2 + ICON + GAP + text);
 }
 
 export function renderPill(link) {
@@ -31,18 +37,21 @@ export function renderPill(link) {
   const slug = link.icon || label.toLowerCase();
   const width = pillWidth(label);
   const h = PILL_HEIGHT;
+  const mid = h / 2;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${h}" viewBox="0 0 ${width} ${h}" role="img" aria-label="${esc(label)}">
   <defs>
     <linearGradient id="pill-bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#0d1e34"/>
+      <stop offset="0" stop-color="#10243d"/>
       <stop offset="1" stop-color="#08111f"/>
     </linearGradient>
+    <linearGradient id="pill-edge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fd7ff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#2f5175" stop-opacity="0.9"/>
+    </linearGradient>
   </defs>
-  <rect x="0.5" y="0.5" width="${width - 1}" height="${h - 1}" rx="${h / 2}" fill="url(#pill-bg)" stroke="#2f5175"/>
-  <rect x="0.5" y="0.5" width="${width - 1}" height="${h - 1}" rx="${h / 2}" fill="none" stroke="#7fd7ff" stroke-opacity="0.12"/>
-  <g transform="translate(17,${h / 2}) scale(0.78)" fill="none" stroke="#bfe2ff" stroke-opacity="0.85" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">${icon(slug)}</g>
-  <text x="26" y="${h / 2 + 4.4}" font-family="${SERIF}" font-size="${LABEL_SIZE}" font-weight="500" fill="#e9f3ff" letter-spacing="0.3">${esc(label)}</text>
-  <text x="${width - 11}" y="${h / 2 + 4.2}" text-anchor="end" font-family="${SERIF}" font-size="10" fill="#6f93b8">↗</text>
+  <rect x="0.6" y="0.6" width="${width - 1.2}" height="${h - 1.2}" rx="${mid}" fill="url(#pill-bg)" stroke="url(#pill-edge)" stroke-width="1.2"/>
+  <g transform="translate(${PAD + ICON / 2 - 1},${mid}) scale(0.92)" fill="none" stroke="#a9d4f5" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">${icon(slug)}</g>
+  <text x="${PAD + ICON + GAP}" y="${mid + 4.6}" font-family="${SERIF}" font-size="${LABEL_SIZE}" font-weight="500" fill="#eaf4ff" letter-spacing="0.2">${esc(label)}</text>
 </svg>
 `;
 }
@@ -76,7 +85,7 @@ export function renderPreview(cardSvg, pills) {
       .readme { border: 1px solid #30363d; border-radius: 6px; padding: 32px; }
       .card svg { display: block; width: 100%; height: auto; }
       .pills { display: flex; justify-content: center; gap: 10px; margin-top: 28px; flex-wrap: wrap; }
-      .pills svg { display: block; height: 38px; width: auto; }
+      .pills svg { display: block; height: 40px; width: auto; }
     </style>
   </head>
   <body>

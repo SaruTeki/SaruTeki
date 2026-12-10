@@ -1,13 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="101" height="38" viewBox="0 0 101 38" role="img" aria-label="Discord">
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="40" viewBox="0 0 96 40" role="img" aria-label="Discord">
   <defs>
     <linearGradient id="pill-bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#0d1e34"/>
+      <stop offset="0" stop-color="#10243d"/>
       <stop offset="1" stop-color="#08111f"/>
     </linearGradient>
+    <linearGradient id="pill-edge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fd7ff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#2f5175" stop-opacity="0.9"/>
+    </linearGradient>
   </defs>
-  <rect x="0.5" y="0.5" width="100" height="37" rx="19" fill="url(#pill-bg)" stroke="#2f5175"/>
-  <rect x="0.5" y="0.5" width="100" height="37" rx="19" fill="none" stroke="#7fd7ff" stroke-opacity="0.12"/>
-  <g transform="translate(17,19) scale(0.78)" fill="none" stroke="#bfe2ff" stroke-opacity="0.85" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M-8 -5h16a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-7l-5 4v-4h-4a2 2 0 0 1 -2 -2v-7a2 2 0 0 1 2 -2z"/><circle cx="-3.5" cy="1.5" r="1.2"/><circle cx="3.5" cy="1.5" r="1.2"/></g>
-  <text x="26" y="23.4" font-family="Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="12" font-weight="500" fill="#e9f3ff" letter-spacing="0.3">Discord</text>
-  <text x="90" y="23.2" text-anchor="end" font-family="Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="10" fill="#6f93b8">↗</text>
+  <rect x="0.6" y="0.6" width="94.8" height="38.8" rx="20" fill="url(#pill-bg)" stroke="url(#pill-edge)" stroke-width="1.2"/>
+  <g transform="translate(20,20) scale(0.92)" fill="none" stroke="#a9d4f5" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M-8 -5h16a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-7l-5 4v-4h-4a2 2 0 0 1 -2 -2v-7a2 2 0 0 1 2 -2z"/><circle cx="-3.5" cy="1.5" r="1.2"/><circle cx="3.5" cy="1.5" r="1.2"/></g>
+  <text x="35" y="24.6" font-family="Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="13" font-weight="500" fill="#eaf4ff" letter-spacing="0.2">Discord</text>
 </svg>
