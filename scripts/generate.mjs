@@ -319,13 +319,13 @@ function renderCard(data, cfg, dots) {
     .map((week, index) => {
       if (week.count <= 0) {
         const dotX = n(PAD + index * step + step / 2 - 1.5);
-        return `<rect x="${dotX}" y="${baseline - 4}" width="3" height="3" rx="1.5" fill="#22222c"/>`;
+        return `<rect x="${dotX}" y="${baseline - 4}" width="3" height="3" rx="1.5" fill="#1e3149"/>`;
       }
       const ratio = week.count / max;
       const height = Math.max(6, Math.round(ratio * (baseline - plotTop)));
       const x = n(PAD + index * step + (step - barW) / 2);
       const glow = index === peak
-        ? `<rect x="${n(x - 3)}" y="${baseline - height - 3}" width="${n(barW + 6)}" height="${height + 3}" rx="${n(barW / 2 + 3)}" fill="#9db4ff" opacity="0.12"/>`
+        ? `<rect x="${n(x - 3)}" y="${baseline - height - 3}" width="${n(barW + 6)}" height="${height + 3}" rx="${n(barW / 2 + 3)}" fill="#7fd7ff" opacity="0.12"/>`
         : "";
       return `${glow}<rect x="${x}" y="${baseline - height}" width="${n(barW)}" height="${height}" rx="${n(barW / 2)}" fill="url(#bar-fill)" opacity="${n(0.72 + 0.28 * ratio)}"/>`;
     })
@@ -335,10 +335,10 @@ function renderCard(data, cfg, dots) {
     max > 0
       ? (() => {
           const px = PAD + peak * step + step / 2;
-          const py = baseline - Math.round((max / max) * (baseline - plotTop));
+          const py = plotTop;
           const anchorEnd = px > CARD_W / 2;
-          return `<line x1="${n(px)}" y1="${n(py - 12)}" x2="${n(px)}" y2="${plotTop + 10}" stroke="#9db4ff" stroke-opacity="0.22" stroke-dasharray="2 5"/>
-  <circle cx="${n(px)}" cy="${n(py)}" r="3.4" fill="#e6ecff"/>
+          return `<line x1="${n(px)}" y1="${n(py - 12)}" x2="${n(px)}" y2="${plotTop + 10}" stroke="#7fd7ff" stroke-opacity="0.22" stroke-dasharray="2 5"/>
+  <circle cx="${n(px)}" cy="${n(py)}" r="3.4" fill="#eaf7ff"/>
   <text x="${n(px + (anchorEnd ? -14 : 14))}" y="${plotTop + 14}" text-anchor="${anchorEnd ? "end" : "start"}" font-family="${MONO}" font-size="10.5" fill="#8fb8d8">pic ${max} / sem.</text>`;
         })()
       : "";
@@ -431,7 +431,7 @@ function renderCard(data, cfg, dots) {
     const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
     return value - Math.floor(value);
   };
-  const dust = Array.from({ length: 26 }, (_, index) => {
+  const dust = Array.from({ length: 16 }, (_, index) => {
     const x = n(rnd(index + 1) * CARD_W);
     const y = n(140 + rnd(index + 7) * (CARD_H - 210));
     const radius = n(0.7 + rnd(index + 13) * 1.3);
@@ -457,9 +457,9 @@ function renderCard(data, cfg, dots) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_W}" height="${CARD_H}" viewBox="0 0 ${CARD_W} ${CARD_H}" role="img" aria-label="Carte de profil de ${esc(data.login)}">
   <defs>
     <linearGradient id="card-bg" x1="0" y1="0" x2="0.7" y2="1">
-      <stop offset="0" stop-color="#0b1526"/>
-      <stop offset="0.45" stop-color="#08111f"/>
-      <stop offset="1" stop-color="#050a13"/>
+      <stop offset="0" stop-color="#142340"/>
+      <stop offset="0.45" stop-color="#0d1a30"/>
+      <stop offset="1" stop-color="#070d18"/>
     </linearGradient>
     <linearGradient id="edge" x1="0" y1="0" x2="0.4" y2="1">
       <stop offset="0" stop-color="#5d86b4" stop-opacity="0.8"/>
@@ -493,6 +493,9 @@ function renderCard(data, cfg, dots) {
       <stop offset="0.9" stop-color="#fff" stop-opacity="1"/>
       <stop offset="1" stop-color="#fff" stop-opacity="0.2"/>
     </linearGradient>
+    <filter id="name-glow" x="-15%" y="-60%" width="130%" height="220%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
     <mask id="art-fade" maskContentUnits="objectBoundingBox">
       <rect x="0" y="0" width="1" height="1" fill="url(#art-fade-grad)"/>
     </mask>
@@ -523,7 +526,10 @@ function renderCard(data, cfg, dots) {
 
 
     <!-- identité -->
+    <text x="${PAD - 4}" y="244" font-family="${FONT}" font-size="${nameSize}" font-weight="600" fill="#5fbcff" opacity="0.32" filter="url(#name-glow)" letter-spacing="${data.login.length > 8 ? -0.5 : 1}">${esc(data.login)}</text>
     <text x="${PAD - 4}" y="244" font-family="${FONT}" font-size="${nameSize}" font-weight="600" fill="url(#name-fill)" letter-spacing="${data.login.length > 8 ? -0.5 : 1}">${esc(data.login)}</text>
+    <path d="M${PAD} 274 H${n(PAD + 176)}" stroke="#5f8fb8" stroke-opacity="0.5" stroke-width="1"/>
+    <path d="M${n(PAD + 185)} 268 l6 6 l-6 6 l-6 -6 z" fill="#7fd7ff" fill-opacity="0.75"/>
     <text x="${PAD}" y="296" font-family="${FONT}" font-size="16" font-weight="500" fill="#cfe2f8">${esc(data.name)}</text>
     ${site ? `<text x="${PAD}" y="328" font-family="${MONO}" font-size="12.5" fill="#8098b8">${esc(site)}<tspan fill="#bfe2ff" dx="6">↗</tspan></text>` : ""}
 
@@ -537,7 +543,7 @@ function renderCard(data, cfg, dots) {
 
     ${grid}
     ${monthRules}
-    <line x1="${PAD}" y1="${baseline}" x2="${CARD_W - PAD}" y2="${baseline}" stroke="#2a2a33" stroke-width="1" stroke-dasharray="3 6"/>
+    <line x1="${PAD}" y1="${baseline}" x2="${CARD_W - PAD}" y2="${baseline}" stroke="#2b4058" stroke-width="1" stroke-dasharray="3 6"/>
     ${bars}
     ${peakMark}
     ${monthLabels}
@@ -568,7 +574,7 @@ function renderPill(label, width) {
   <circle cx="25" cy="23" r="6" fill="#7fd7ff" opacity="0.16"/>
   <circle cx="25" cy="23" r="3.2" fill="#bfe2ff"/>
   <text x="42" y="28" font-family="${FONT}" font-size="15" font-weight="600" fill="#e9f3ff" letter-spacing="0.3">${esc(label)}</text>
-  <text x="${width - 24}" y="28.5" text-anchor="end" font-family="${FONT}" font-size="13" fill="#8a8a94">↗</text>
+  <text x="${width - 24}" y="28.5" text-anchor="end" font-family="${FONT}" font-size="13" fill="#7fa0c0">↗</text>
 </svg>
 `;
 }

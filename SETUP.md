@@ -7,6 +7,18 @@ langages et boutons de liens.
 Tout est généré en SVG par des scripts sans dépendance (Node pour la carte,
 Python pour l'art). La carte mesure 1200 × 880.
 
+## Thème
+
+La carte suit un thème Hollow Knight : fond indigo, accents cyan, poussière
+qui flotte, cadre orné et losanges aux angles, point de badge doré comme une
+lanterne. Le nom, les chiffres et les libellés utilisent une police serif
+système (Palatino, Book Antiqua, Georgia).
+
+- Seul levier typographique : la constante `FONT` dans `scripts/generate.mjs`.
+- Couleurs : les dégradés `card-bg`, `edge`, `name-fill`, `bar-fill`, `tick`
+  et `halo`, plus la liste `GRAYS` pour les langages.
+- Couleur des points de l'art : `#dcebff` dans `scripts/halftone.py`.
+
 ## 1. Créer le dépôt spécial
 
 GitHub transforme ta page de profil quand un dépôt s'appelle **exactement** comme ton

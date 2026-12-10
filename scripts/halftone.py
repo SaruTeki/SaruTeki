@@ -61,7 +61,7 @@ def to_svg(points, cols, rows, spacing, twinkle=False):
     circles = []
     for index, (x, y, radius, opacity) in enumerate(points):
         pulse = ""
-        if twinkle and index % 3 == 0:
+        if twinkle and index % 6 == 0:
             delay = round((index * 0.37) % 5.5, 2)
             pulse = (
                 f'<animate attributeName="opacity" values="{round(opacity, 2)};'
