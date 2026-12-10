@@ -44,7 +44,35 @@ Ouvre `profile.json` :
 Les fichiers `assets/pill-*.svg` portent le nom du libellé en minuscules.
 Si tu changes un libellé, renomme aussi le fichier et la ligne du `README.md`.
 
-## 4. Mettre ton image en art ASCII
+## 4. Mettre ton image en pointillé (art de droite)
+
+```bash
+python scripts/halftone.py assets/art-head.webp -o assets/art-dots.svg
+```
+
+Le script dessine les contours de l'image en points. La carte utilise
+`assets/art-dots.svg` si le fichier existe, sinon `assets/ascii.txt`.
+
+| Option | Effet |
+| --- | --- |
+| `--edges` | suit les contours (au lieu des zones claires) |
+| `--blur 1.0` | flou avant la détection des contours |
+| `--cols 54` | nombre de points par ligne |
+| `--max-radius 3.2` | taille du plus gros point |
+| `--min 0.12` | seuil : en dessous, aucun point |
+| `--contrast 1.6` | gain de contraste |
+| `--crop 0.1,0.05,0.84,0.87` | cadrage : gauche, haut, largeur, hauteur |
+| `--preview f.png` | écrit aussi une image de contrôle |
+
+Commande utilisée pour la carte actuelle (image source `assets/art-head.webp`) :
+
+```bash
+python scripts/halftone.py assets/art-head.webp -o assets/art-dots.svg \
+  --edges --blur 1.0 --cols 54 --spacing 7 --max-radius 3.2 \
+  --gamma 0.8 --min 0.12 --contrast 1.6 --crop 0.1,0.05,0.84,0.87
+```
+
+## 4 bis. Mettre ton image en art ASCII (autre option)
 
 ```bash
 python scripts/ascii.py ma-photo.jpg -o assets/ascii.txt
@@ -60,8 +88,6 @@ Options :
 | `--levels 1,99` | resserre le contraste |
 | `--chars " .:-+x#"` | jeu de caractères, du plus sombre au plus clair |
 | `--invert` | inverse les tons (fond clair) |
-
-Commande utilisée pour la carte actuelle (image source `assets/art-source.webp`) :
 
 ```bash
 python scripts/ascii.py assets/art-source.webp -o assets/ascii.txt \

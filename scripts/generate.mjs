@@ -284,6 +284,13 @@ function readAscii() {
     .join("\n");
 }
 
+/** Pointillé généré par scripts/halftone.py (fragment SVG), sinon vide. */
+function readDots() {
+  const file = path.join(ROOT, "assets", "art-dots.svg");
+  if (!fs.existsSync(file)) return "";
+  return fs.readFileSync(file, "utf8").trim();
+}
+
 function statColumn(value, label, x, flip = false) {
   return `
   <line x1="${n(x)}" y1="346" x2="${n(x + 26)}" y2="346" stroke="#33333e" stroke-width="2" stroke-linecap="round"/>
@@ -379,10 +386,13 @@ function renderCard(data, cfg, ascii) {
     })
     .join("");
 
-  /* --- art ascii --- */
+  /* --- art de droite : pointillé, sinon art ascii --- */
   const artTop = 40;
   const lineHeight = 10.8;
-  const asciiLines = ascii
+  const dots = readDots();
+  const artScale = 0.76;
+  const artWidth = 378 * artScale;
+  const asciiArt = ascii
     ? `<g mask="url(#art-fade)">${ascii
         .split("\n")
         .map((line, index) => {
@@ -391,6 +401,9 @@ function renderCard(data, cfg, ascii) {
         })
         .join("")}</g>`
     : "";
+  const artMarkup = dots
+    ? `<g mask="url(#art-fade)" transform="translate(${n(CARD_W - PAD - artWidth)},20) scale(${artScale})">${dots}</g>`
+    : asciiArt;
 
   const colWidth = (CARD_W - PAD * 2) / 4;
   const dividers = [1, 2, 3]
@@ -421,27 +434,27 @@ function renderCard(data, cfg, ascii) {
       <stop offset="1" stop-color="#8b8b99"/>
     </linearGradient>
     <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#9dc2ff" stop-opacity="0.15"/>
-      <stop offset="0.55" stop-color="#9dc2ff" stop-opacity="0.045"/>
+      <stop offset="0" stop-color="#9dc2ff" stop-opacity="0.18"/>
+      <stop offset="0.55" stop-color="#9dc2ff" stop-opacity="0.05"/>
       <stop offset="1" stop-color="#9dc2ff" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="glow-2" cx="0.5" cy="0.5" r="0.5">
       <stop offset="0" stop-color="#ffffff" stop-opacity="0.045"/>
       <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="art-fade-grad" gradientUnits="userSpaceOnUse" x1="0" y1="${artTop - 10}" x2="0" y2="${n(artTop + ART_LINES * lineHeight)}">
+    <linearGradient id="art-fade-grad" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#fff" stop-opacity="0"/>
-      <stop offset="0.05" stop-color="#fff" stop-opacity="1"/>
-      <stop offset="0.88" stop-color="#fff" stop-opacity="1"/>
-      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.03" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="0.95" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0.45"/>
     </linearGradient>
-    <mask id="art-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="${CARD_W}" height="${CARD_H}">
-      <rect x="0" y="0" width="${CARD_W}" height="${CARD_H}" fill="url(#art-fade-grad)"/>
+    <mask id="art-fade" maskContentUnits="objectBoundingBox">
+      <rect x="0" y="0" width="1" height="1" fill="url(#art-fade-grad)"/>
     </mask>
   </defs>
 
   <rect x="0.5" y="0.5" width="${CARD_W - 1}" height="${CARD_H - 1}" rx="28" fill="url(#card-bg)" stroke="url(#edge)" stroke-width="1"/>
-  <ellipse cx="1000" cy="210" rx="340" ry="250" fill="url(#glow)"/>
+  <ellipse cx="975" cy="175" rx="300" ry="230" fill="url(#glow)"/>
   <ellipse cx="200" cy="720" rx="420" ry="220" fill="url(#glow-2)"/>
 
   <!-- badge -->
@@ -454,8 +467,8 @@ function renderCard(data, cfg, ascii) {
   <text x="${PAD}" y="252" font-family="${FONT}" font-size="15" font-weight="500" fill="#d8d8e0">${esc(data.name)}</text>
   ${site ? `<text x="${PAD}" y="284" font-family="${MONO}" font-size="12.5" fill="#77777f">${esc(site)}<tspan fill="#a9b4c6" dx="6">↗</tspan></text>` : ""}
 
-  <!-- art ascii -->
-  ${asciiLines}
+  <!-- art pointillé -->
+  ${artMarkup}
 
   <line x1="${PAD}" y1="316" x2="${CARD_W - PAD}" y2="316" stroke="#1b1b22" stroke-width="1"/>
   ${dividers}
