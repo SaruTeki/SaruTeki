@@ -269,21 +269,6 @@ function demoData(cfg) {
 
 /* --------------------------------- rendu SVG ------------------------------ */
 
-const ART_LINES = 24;
-
-function readAscii() {
-  const file = path.join(ROOT, "assets", "ascii.txt");
-  if (!fs.existsSync(file)) return "";
-  return fs
-    .readFileSync(file, "utf8")
-    .replace(/\r/g, "")
-    .split("\n")
-    .map((line) => line.replace(/\s+$/, ""))
-    .filter((line) => line.trim().length > 0)
-    .slice(0, ART_LINES)
-    .join("\n");
-}
-
 /** Pointillé généré par scripts/halftone.py (fragment SVG), sinon vide. */
 function readDots() {
   const file = path.join(ROOT, "assets", "art-dots.svg");
@@ -291,14 +276,21 @@ function readDots() {
   return fs.readFileSync(file, "utf8").trim();
 }
 
-function statColumn(value, label, x, flip = false) {
+/** Taille déclarée par le fragment : la carte s'y adapte pour ne pas déborder. */
+function dotsSize(fragment) {
+  const match = fragment.match(/<g[^>]*width="([\d.]+)"[^>]*height="([\d.]+)"/);
+  if (!match) return { width: 378, height: 364 };
+  return { width: Number(match[1]), height: Number(match[2]) };
+}
+
+function statColumn(value, label, x) {
   return `
   <line x1="${n(x)}" y1="346" x2="${n(x + 26)}" y2="346" stroke="#33333e" stroke-width="2" stroke-linecap="round"/>
   <text x="${n(x)}" y="402" font-family="${MONO}" font-size="38" font-weight="600" fill="#f7f7fa" letter-spacing="-1">${esc(value)}</text>
   <text x="${n(x)}" y="430" font-family="${FONT}" font-size="10" font-weight="600" fill="#74747e" letter-spacing="1.9">${esc(label.toUpperCase())}</text>`;
 }
 
-function renderCard(data, cfg, ascii) {
+function renderCard(data, cfg, dots) {
   const labels = cfg.labels;
   const nameSize = data.login.length > 12 ? 74 : data.login.length > 8 ? 92 : 108;
   const site = (data.site || "").replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -337,7 +329,7 @@ function renderCard(data, cfg, ascii) {
       if (date.getUTCMonth() === previous.getUTCMonth()) return "";
       return `<line x1="${n(PAD + index * step)}" y1="${plotTop - 6}" x2="${n(PAD + index * step)}" y2="${baseline}" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>`;
     })
-    .join("");;
+    .join("");
 
   let lastMonth = -1;
   let lastLabelX = -1000;
@@ -386,24 +378,14 @@ function renderCard(data, cfg, ascii) {
     })
     .join("");
 
-  /* --- art de droite : pointillé, sinon art ascii --- */
-  const artTop = 40;
-  const lineHeight = 10.8;
-  const dots = readDots();
-  const artScale = 0.76;
-  const artWidth = 378 * artScale;
-  const asciiArt = ascii
-    ? `<g mask="url(#art-fade)">${ascii
-        .split("\n")
-        .map((line, index) => {
-          const top = artTop + index * lineHeight;
-          return `<text x="1152" y="${n(top)}" text-anchor="end" font-family="${MONO}" font-size="9.2" fill="#e4ebf9" opacity="0.94" xml:space="preserve">${esc(line)}</text>`;
-        })
-        .join("")}</g>`
-    : "";
+  /* --- art de droite : pointillé --- */
+  const artSize = dotsSize(dots);
+  const artBox = { width: 356, height: 286, top: 22 };
+  const artScale = Math.min(artBox.width / artSize.width, artBox.height / artSize.height);
+  const artLeft = CARD_W - PAD - artSize.width * artScale;
   const artMarkup = dots
-    ? `<g mask="url(#art-fade)" transform="translate(${n(CARD_W - PAD - artWidth)},20) scale(${artScale})">${dots}</g>`
-    : asciiArt;
+    ? `<g mask="url(#art-fade)" transform="translate(${n(artLeft)},${artBox.top}) scale(${n(artScale)})">${dots}</g>`
+    : "";
 
   const colWidth = (CARD_W - PAD * 2) / 4;
   const dividers = [1, 2, 3]
@@ -575,7 +557,7 @@ async function main() {
   fs.mkdirSync(assets, { recursive: true });
 
   const cardPath = args.out || path.join(assets, "card.svg");
-  fs.writeFileSync(cardPath, renderCard(data, cfg, readAscii()), "utf8");
+  fs.writeFileSync(cardPath, renderCard(data, cfg, readDots()), "utf8");
 
   const pills = [];
   for (const link of cfg.links) {

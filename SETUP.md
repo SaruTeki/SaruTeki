@@ -1,12 +1,11 @@
 # Carte de profil GitHub
 
-Une carte de statistiques dans le style de la capture : pseudo en gros, art ASCII,
-commits, dépôts, courbe de 52 semaines, barre de langages et boutons de liens.
+Une carte de statistiques dans le style de la capture : pseudo en gros, tête
+en pointillé à droite, commits, dépôts, courbe de 52 semaines, barre de
+langages et boutons de liens.
 
-La carte mesure 1200 × 760. L'art ASCII est atténué en haut et en bas par un masque
-SVG, et un halo bleu froid se place derrière lui.
-
-Tout est généré en SVG par un script Node. Aucune dépendance à installer.
+Tout est généré en SVG par des scripts sans dépendance (Node pour la carte,
+Python pour l'art). La carte mesure 1200 × 760.
 
 ## 1. Créer le dépôt spécial
 
@@ -24,11 +23,14 @@ Copie dans ce dépôt :
 ```
 README.md
 profile.json
-assets/           (card.svg, pill-*.svg, ascii.txt)
+assets/            (card.svg, art-dots.svg, art-head.webp, pill-*.svg)
 scripts/generate.mjs
-scripts/ascii.py
+scripts/halftone.py
 .github/workflows/card.yml
 ```
+
+`scripts/ascii.py` est une autre option d'art (voir §5), elle n'est pas
+nécessaire à la carte.
 
 ## 3. Régler le profil
 
@@ -38,6 +40,7 @@ Ouvre `profile.json` :
 | --- | --- |
 | `login` | ton pseudo GitHub |
 | `badge` | le petit badge en haut à gauche (`ONLY` sur la capture) |
+| `site` | l'adresse affichée sous le nom |
 | `links` | boutons du bas : libellé + URL |
 | `labels` | textes des statistiques |
 
@@ -50,53 +53,42 @@ Si tu changes un libellé, renomme aussi le fichier et la ligne du `README.md`.
 python scripts/halftone.py assets/art-head.webp -o assets/art-dots.svg
 ```
 
-Le script dessine les contours de l'image en points. La carte utilise
-`assets/art-dots.svg` si le fichier existe, sinon `assets/ascii.txt`.
+Le script suit les contours de l'image et les dessine en points. La carte
+lit `assets/art-dots.svg` et adapte sa taille et sa place toute seule : si
+tu changes `--cols` ou `--spacing`, l'art reste dans la carte.
 
 | Option | Effet |
 | --- | --- |
 | `--edges` | suit les contours (au lieu des zones claires) |
 | `--blur 1.0` | flou avant la détection des contours |
-| `--cols 54` | nombre de points par ligne |
-| `--max-radius 3.2` | taille du plus gros point |
-| `--min 0.12` | seuil : en dessous, aucun point |
-| `--contrast 1.6` | gain de contraste |
-| `--crop 0.1,0.05,0.84,0.87` | cadrage : gauche, haut, largeur, hauteur |
+| `--cols 52` | nombre de points par ligne |
+| `--spacing 7` | espacement des points (pixels SVG) |
+| `--max-radius 3.6` | taille du plus gros point |
+| `--min 0.14` | seuil : en dessous, aucun point |
+| `--contrast 1.7` | gain de contraste |
+| `--crop 0.11,0.06,0.82,0.86` | cadrage : gauche, haut, largeur, hauteur |
 | `--preview f.png` | écrit aussi une image de contrôle |
 
 Commande utilisée pour la carte actuelle (image source `assets/art-head.webp`) :
 
 ```bash
 python scripts/halftone.py assets/art-head.webp -o assets/art-dots.svg \
-  --edges --blur 1.0 --cols 54 --spacing 7 --max-radius 3.2 \
-  --gamma 0.8 --min 0.12 --contrast 1.6 --crop 0.1,0.05,0.84,0.87
+  --edges --blur 1.0 --cols 52 --spacing 7 --max-radius 3.6 \
+  --gamma 0.8 --min 0.14 --contrast 1.7 --crop 0.11,0.06,0.82,0.86
 ```
 
-## 4 bis. Mettre ton image en art ASCII (autre option)
+## 5. Autre option : art ASCII
 
 ```bash
 python scripts/ascii.py ma-photo.jpg -o assets/ascii.txt
 ```
 
-Options :
+Options : `-w 62` (largeur en caractères), `--chars " .:-+x#"` (jeu de
+caractères), `--crop`, `--gamma` (inférieur à 1 relève les ombres),
+`--levels`, `--invert`. La carte n'utilise pas ce fichier : c'est un outil
+séparé, pour un autre usage.
 
-| Option | Effet |
-| --- | --- |
-| `-w 62` | largeur en caractères |
-| `--crop 0.04,0.06,0.92,0.76` | cadrage : gauche, haut, largeur, hauteur (0 à 1) |
-| `--gamma 0.44` | inférieur à 1 relève les ombres (utile sur une image sombre) |
-| `--levels 1,99` | resserre le contraste |
-| `--chars " .:-+x#"` | jeu de caractères, du plus sombre au plus clair |
-| `--invert` | inverse les tons (fond clair) |
-
-```bash
-python scripts/ascii.py assets/art-source.webp -o assets/ascii.txt \
-  -w 62 --crop 0.04,0.06,0.92,0.76 --gamma 0.44 --levels 1,99 --chars " .:-+x#"
-```
-
-Sans image, `assets/ascii.txt` contient un motif de remplacement.
-
-## 5. Générer la carte en local (facultatif)
+## 6. Générer la carte en local (facultatif)
 
 ```bash
 node scripts/generate.mjs --user ton-pseudo                 # données publiques
@@ -106,7 +98,7 @@ node scripts/generate.mjs --demo                            # aperçu sans rése
 
 Ouvre `preview.html` dans le navigateur pour voir le résultat.
 
-## 6. Automatiser la mise à jour
+## 7. Automatiser la mise à jour
 
 `.github/workflows/card.yml` régénère la carte à chaque `push` et chaque nuit.
 

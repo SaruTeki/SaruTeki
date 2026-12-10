@@ -6,10 +6,10 @@ gros et opaque. Les zones sombres restent vides, ce qui donne un dessin
 en pointillé sur fond noir.
 
     python scripts/halftone.py assets/art-head.webp -o assets/art-dots.svg
-    python scripts/halftone.py assets/art-head.webp --preview apercu-points.png
+    python scripts/halftone.py assets/art-head.webp --edges --eyes --preview apercu.png
 
-Le fichier de sortie est un fragment SVG (`<g>…</g>`) que
-scripts/generate.mjs insère dans la carte.
+Le fichier de sortie est un fragment SVG (`<g>` avec width/height) que
+scripts/generate.mjs insère dans la carte et redimensionne.
 """
 
 import argparse
@@ -26,46 +26,95 @@ def parse_crop(value: str) -> tuple[float, float, float, float]:
     return parts[0], parts[1], parts[2], parts[3]
 
 
-def grid(img: Image.Image, cols: int, crop):
-    l, t, w, h = crop
-    box = (int(l * img.width), int(t * img.height), int((l + w) * img.width), int((t + h) * img.height))
-    return img.crop(box)
+def crop(img: Image.Image, box) -> Image.Image:
+    left, top, width, height = box
+    return img.crop(
+        (
+            int(left * img.width),
+            int(top * img.height),
+            int((left + width) * img.width),
+            int((top + height) * img.height),
+        )
+    )
+
+
+def dark_spots(img: Image.Image, threshold: int, min_area: int, count: int):
+    """Plus grandes zones sombres : les yeux, à laisser vides."""
+    width, height = img.size
+    pixels = img.load()
+    seen = [[False] * width for _ in range(height)]
+    blobs = []
+    for y in range(height):
+        for x in range(width):
+            if seen[y][x] or pixels[x, y] >= threshold:
+                continue
+            pending = [(x, y)]
+            seen[y][x] = True
+            area = []
+            while pending:
+                cx, cy = pending.pop()
+                area.append((cx, cy))
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    nx, ny = cx + dx, cy + dy
+                    if 0 <= nx < width and 0 <= ny < height:
+                        if not seen[ny][nx] and pixels[nx, ny] < threshold:
+                            seen[ny][nx] = True
+                            pending.append((nx, ny))
+            if len(area) >= min_area:
+                xs = [point[0] for point in area]
+                ys = [point[1] for point in area]
+                blobs.append((min(xs), min(ys), max(xs), max(ys)))
+    blobs.sort(key=lambda box: (box[2] - box[0]) * (box[3] - box[1]), reverse=True)
+    return blobs[:count]
 
 
 def dots(
     img: Image.Image,
     cols: int,
-    gamma: float,
-    minimum: float,
-    max_radius: float,
-    contrast: float,
+    options,
+    eyes=(),
 ):
     rows = max(1, round(cols * img.height / img.width))
     small = img.resize((cols, rows), Image.LANCZOS)
-    px = small.load()
-    out = []
+    pixels = small.load()
+    points = []
     for y in range(rows):
         for x in range(cols):
-            value = (px[x, y] / 255) ** gamma
-            value = max(0.0, min(1.0, (value - minimum) / max(1e-6, 1 - minimum)))
-            value = max(0.0, min(1.0, value * contrast))
+            radius_scale = 1.0
+            if eyes:
+                inside = False
+                for left, top, right, bottom in eyes:
+                    cx = (left + right) / 2
+                    cy = (top + bottom) / 2
+                    rx = max(1.0, (right - left) / 2)
+                    ry = max(1.0, (bottom - top) / 2)
+                    if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1.0:
+                        inside = True
+                        break
+                if inside:
+                    radius_scale = 0.0
+            if radius_scale == 0.0:
+                continue
+
+            value = (pixels[x, y] / 255) ** options.gamma
+            value = max(0.0, min(1.0, (value - options.minimum) / max(1e-6, 1 - options.minimum)))
+            value = max(0.0, min(1.0, value * options.contrast))
             if value <= 0.02:
                 continue
-            radius = max_radius * (0.42 + 0.58 * value)
-            out.append((x, y, radius, 0.5 + 0.5 * value))
-    return out, rows
+            radius = options.max_radius * (0.42 + 0.58 * value)
+            points.append((x, y, radius, 0.5 + 0.5 * value))
+    return points, rows
 
 
-def to_svg(points, cols, rows, spacing, size):
+def to_svg(points, cols, rows, spacing):
+    width = round(cols * spacing, 2)
+    height = round(rows * spacing, 2)
     circles = "\n".join(
         f'    <circle cx="{round((x + 0.5) * spacing, 2)}" cy="{round((y + 0.5) * spacing, 2)}" '
         f'r="{round(radius, 2)}" fill="#e9eeff" opacity="{round(opacity, 2)}"/>'
         for x, y, radius, opacity in points
     )
-    return (
-        f'<g width="{size[0]}" height="{size[1]}" '
-        f'aria-hidden="true">\n{circles}\n</g>'
-    )
+    return f'<g width="{width}" height="{height}">\n{circles}\n</g>'
 
 
 def preview(points, cols, rows, spacing, scale, path):
@@ -88,39 +137,49 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Image -> pointillé SVG")
     parser.add_argument("image", help="image source")
     parser.add_argument("-o", "--out", default="assets/art-dots.svg")
-    parser.add_argument("--cols", type=int, default=56, help="nombre de points par ligne")
+    parser.add_argument("--cols", type=int, default=54, help="nombre de points par ligne")
     parser.add_argument("--spacing", type=float, default=7.0, help="espacement en pixels SVG")
-    parser.add_argument("--max-radius", type=float, default=2.6, help="rayon du plus gros point")
-    parser.add_argument("--gamma", type=float, default=1.0, help="< 1 éclaircit les petits points")
-    parser.add_argument("--min", dest="minimum", type=float, default=0.18, help="seuil de suppression")
-    parser.add_argument("--contrast", type=float, default=1.15, help="gain de contraste")
-    parser.add_argument("--crop", type=parse_crop, default=(0.06, 0.06, 0.88, 0.86))
+    parser.add_argument("--max-radius", type=float, default=3.2, help="rayon du plus gros point")
+    parser.add_argument("--gamma", type=float, default=0.8, help="< 1 éclaircit les petits points")
+    parser.add_argument("--min", dest="minimum", type=float, default=0.12, help="seuil de suppression")
+    parser.add_argument("--contrast", type=float, default=1.6, help="gain de contraste")
+    parser.add_argument("--crop", type=parse_crop, default=(0.1, 0.05, 0.84, 0.87))
+    parser.add_argument("--edges", action="store_true", help="suivre les contours")
+    parser.add_argument("--blur", type=float, default=1.0, help="flou avant les contours")
     parser.add_argument(
-        "--edges",
+        "--eyes",
         action="store_true",
-        help="dessiner les contours au lieu des zones claires",
+        help="laisser les yeux (zones très sombres) vides",
     )
-    parser.add_argument("--blur", type=float, default=1.2, help="flou avant détection des contours")
+    parser.add_argument("--eye-threshold", type=int, default=55, help="seuil de détection des yeux")
     parser.add_argument("--preview", help="écrire aussi un PNG de contrôle")
     parser.add_argument("--scale", type=int, default=4, help="agrandissement du PNG de contrôle")
-    args = parser.parse_args()
+    options = parser.parse_args()
 
-    source = Image.open(args.image).convert("L")
-    if args.edges:
-        source = source.filter(ImageFilter.GaussianBlur(args.blur))
+    source = Image.open(options.image).convert("L")
+    if options.edges:
+        source = source.filter(ImageFilter.GaussianBlur(options.blur))
         source = ImageOps.autocontrast(source.filter(ImageFilter.FIND_EDGES), cutoff=1)
-    cropped = grid(source, args.cols, args.crop)
-    points, rows = dots(cropped, args.cols, args.gamma, args.minimum, args.max_radius, args.contrast)
 
-    size = (round(args.cols * args.spacing), round(rows * args.spacing))
-    Path(args.out).write_text(
-        to_svg(points, args.cols, rows, args.spacing, size) + "\n", encoding="utf-8"
-    )
-    if args.preview:
-        preview(points, args.cols, rows, args.spacing, args.scale, args.preview)
+    cropped = crop(source, options.crop)
+    blobs = []
+    if options.eyes:
+        rows = max(1, round(options.cols * cropped.height / cropped.width))
+        blobs = dark_spots(
+            cropped.resize((options.cols, rows), Image.LANCZOS),
+            options.eye_threshold,
+            max(6, options.cols // 8),
+            2,
+        )
+
+    points, rows = dots(cropped, options.cols, options, blobs)
+    Path(options.out).write_text(to_svg(points, options.cols, rows, options.spacing) + "\n", "utf-8")
+    if options.preview:
+        preview(points, options.cols, rows, options.spacing, options.scale, options.preview)
 
     print(
-        f"{args.out} : {len(points)} points, {size[0]}×{size[1]} px",
+        f"{options.out} : {len(points)} points, {round(options.cols * options.spacing)}×"
+        f"{round(rows * options.spacing)} px, {len(blobs)} yeux",
         file=sys.stderr,
     )
 
