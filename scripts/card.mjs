@@ -178,7 +178,7 @@ export function renderCard(data, cfg) {
     </g>`;
 
   /* --- langages --- */
-  const langPanel = { x: 352, y: 876, w: 800, h: 176 };
+  const langPanel = { x: 352, y: 876, w: 800, h: 156 };
   const segments = [...data.languages.head, { name: labels.other, pct: data.languages.rest }]
     .filter((item) => item.pct > 0)
     .map((item, index) => ({ ...item, color: LANGS[index % LANGS.length] }));
@@ -195,27 +195,64 @@ export function renderCard(data, cfg) {
     })
     .join("");
 
+  /* Largeurs estimées à 13 px : plus fidèles qu'un nombre fixe par lettre. */
+  const serifW = (text) =>
+    [...text].reduce((sum, ch) => {
+      if (/[A-Z]/.test(ch)) return sum + 8.6;
+      if (/[iljtf.,:'|!]/.test(ch)) return sum + 3.4;
+      if (/[mwMW]/.test(ch)) return sum + 9.8;
+      if (/[0-9]/.test(ch)) return sum + 6.6;
+      return sum + 6.3;
+    }, 0);
+  const monoW = (text) => text.length * 6.3;
   const legendItems = segments.map((segment) => ({
     name: segment.name,
     color: segment.color,
     pct: `${segment.pct.toFixed(1)} %`,
+    nameW: serifW(segment.name),
   }));
-  const legendRow = (items, y, startX) => {
-    let x = startX;
-    return items
-      .map((item) => {
-        const group = `<path d="M${n(x + 3.4)} ${n(y - 7)} l3.4 3.4 l-3.4 3.4 l-3.4 -3.4 z" fill="${item.color}"/>
+  const itemW = (item) => 13 + item.nameW + 7 + monoW(item.pct);
+  const legendAt = (item, x, y) => `<path d="M${n(x + 3.4)} ${n(y - 10.4)} l3.4 3.4 l-3.4 3.4 l-3.4 -3.4 z" fill="${item.color}"/>
       <text x="${n(x + 13)}" y="${y}" font-family="${SERIF}" font-size="13" fill="${INK}">${esc(item.name)}</text>
-      <text x="${n(x + 16 + item.name.length * 6.6)}" y="${y}" font-family="${MONO}" font-size="10.5" fill="${MUTED}">${esc(item.pct)}</text>`;
-        x += 15 + item.name.length * 6.6 + 58;
-        return group;
+      <text x="${n(x + 20 + item.nameW)}" y="${y}" font-family="${MONO}" font-size="10.5" fill="${MUTED}">${esc(item.pct)}</text>`;
+
+  /* Une seule ligne si tout tient : les légendes sont alors réparties à parts
+     égales. Sinon, retour à la ligne avec un écart fixe. */
+  const legendTop = langPanel.y + 104;
+  const legendLeft = langPanel.x + 28;
+  const legendRight = langPanel.x + langPanel.w - 28;
+  const legend = (() => {
+    if (!legendItems.length) {
+      return `<text x="${legendLeft}" y="${legendTop}" font-family="${SERIF}" font-size="12" fill="${MUTED}">No language data yet.</text>`;
+    }
+    const widths = legendItems.map(itemW);
+    const total = widths.reduce((sum, width) => sum + width, 0);
+    const gap = 30;
+    if (total + gap * (legendItems.length - 1) <= legendRight - legendLeft) {
+      const spread = (legendRight - legendLeft - total) / Math.max(1, legendItems.length - 1);
+      let x = legendLeft;
+      return legendItems
+        .map((item, index) => {
+          const svg = legendAt(item, x, legendTop);
+          x += widths[index] + spread;
+          return svg;
+        })
+        .join("");
+    }
+    let x = legendLeft;
+    let y = legendTop;
+    return legendItems
+      .map((item, index) => {
+        if (x + widths[index] > legendRight && x > legendLeft) {
+          x = legendLeft;
+          y += 30;
+        }
+        const svg = legendAt(item, x, y);
+        x += widths[index] + gap;
+        return svg;
       })
       .join("");
-  };
-  const legend = segments.length
-    ? `${legendRow(legendItems.slice(0, 3), langPanel.y + 100, langPanel.x + 28)}
-    ${legendRow(legendItems.slice(3), langPanel.y + 130, langPanel.x + 28)}`
-    : `<text x="${langPanel.x + 28}" y="${langPanel.y + 104}" font-family="${SERIF}" font-size="12" fill="${MUTED}">No language data yet.</text>`;
+  })();
 
   const nameSize = data.login.length > 10 ? 60 : data.login.length > 8 ? 72 : 84;
 

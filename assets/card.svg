@@ -223,25 +223,24 @@
 
     <!-- panneau langages -->
     
-    <rect x="352" y="876" width="800" height="176" rx="3" fill="url(#panel)" stroke="#d2b47c" stroke-opacity="0.26"/>
-    <rect x="358" y="882" width="788" height="164" rx="2" fill="none" stroke="#eee7d7" stroke-opacity="0.05"/>
-    <path d="M352 890 V879 Q352 876 355 876 H366" fill="none" stroke="#d2b47c" stroke-opacity="0.5"/><path d="M1152 890 V879 Q1152 876 1149 876 H1138" fill="none" stroke="#d2b47c" stroke-opacity="0.5"/><path d="M352 1038 V1049 Q352 1052 355 1052 H366" fill="none" stroke="#d2b47c" stroke-opacity="0.5"/><path d="M1152 1038 V1049 Q1152 1052 1149 1052 H1138" fill="none" stroke="#d2b47c" stroke-opacity="0.5"/>
+    <rect x="352" y="876" width="800" height="156" rx="3" fill="url(#panel)" stroke="#d2b47c" stroke-opacity="0.26"/>
+    <rect x="358" y="882" width="788" height="144" rx="2" fill="none" stroke="#eee7d7" stroke-opacity="0.05"/>
+    <path d="M352 890 V879 Q352 876 355 876 H366" fill="none" stroke="#d2b47c" stroke-opacity="0.5"/><path d="M1152 890 V879 Q1152 876 1149 876 H1138" fill="none" stroke="#d2b47c" stroke-opacity="0.5"/><path d="M352 1018 V1029 Q352 1032 355 1032 H366" fill="none" stroke="#d2b47c" stroke-opacity="0.5"/><path d="M1152 1018 V1029 Q1152 1032 1149 1032 H1138" fill="none" stroke="#d2b47c" stroke-opacity="0.5"/>
     <text x="382" y="910" font-family="'Cinzel', 'Trajan Pro', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif" font-size="11" fill="#efddb4" letter-spacing="2.6">LANGUAGES</text>
     <text x="1122" y="910" text-anchor="end" font-family="'Cormorant Garamond', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="12" fill="#8b9287">10 languages</text>
     <path d="M382 922 H1122" stroke="#d2b47c" stroke-opacity="0.14"/>
     <rect x="380" y="930" width="270.89" height="10" rx="5" fill="#efddb4"/><rect x="655.89" y="930" width="124.75" height="10" rx="5" fill="#d2b47c"/><rect x="785.64" y="930" width="89.53" height="10" rx="5" fill="#a8895c"/><rect x="880.16" y="930" width="83.49" height="10" rx="5" fill="#7a6444"/><rect x="968.66" y="930" width="155.34" height="10" rx="5" fill="#544630"/>
-    <path d="M383.4 969 l3.4 3.4 l-3.4 3.4 l-3.4 -3.4 z" fill="#efddb4"/>
-      <text x="393" y="976" font-family="'Cormorant Garamond', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="13" fill="#eee7d7">TypeScript</text>
-      <text x="462" y="976" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#8b9287">37.4 %</text><path d="M522.4 969 l3.4 3.4 l-3.4 3.4 l-3.4 -3.4 z" fill="#d2b47c"/>
-      <text x="532" y="976" font-family="'Cormorant Garamond', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="13" fill="#eee7d7">CSS</text>
-      <text x="554.8" y="976" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#8b9287">17.2 %</text><path d="M615.2 969 l3.4 3.4 l-3.4 3.4 l-3.4 -3.4 z" fill="#a8895c"/>
-      <text x="624.8" y="976" font-family="'Cormorant Garamond', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="13" fill="#eee7d7">JavaScript</text>
-      <text x="693.8" y="976" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#8b9287">12.4 %</text>
-    <path d="M383.4 999 l3.4 3.4 l-3.4 3.4 l-3.4 -3.4 z" fill="#7a6444"/>
-      <text x="393" y="1006" font-family="'Cormorant Garamond', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="13" fill="#eee7d7">Python</text>
-      <text x="435.6" y="1006" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#8b9287">11.5 %</text><path d="M496 999 l3.4 3.4 l-3.4 3.4 l-3.4 -3.4 z" fill="#544630"/>
-      <text x="505.6" y="1006" font-family="'Cormorant Garamond', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="13" fill="#eee7d7">Other</text>
-      <text x="541.6" y="1006" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#8b9287">21.5 %</text>
+    <path d="M383.4 969.6 l3.4 3.4 l-3.4 3.4 l-3.4 -3.4 z" fill="#efddb4"/>
+      <text x="393" y="980" font-family="'Cormorant Garamond', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="13" fill="#eee7d7">TypeScript</text>
+      <text x="461.8" y="980" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#8b9287">37.4 %</text><path d="M562.38 969.6 l3.4 3.4 l-3.4 3.4 l-3.4 -3.4 z" fill="#d2b47c"/>
+      <text x="571.98" y="980" font-family="'Cormorant Garamond', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="13" fill="#eee7d7">CSS</text>
+      <text x="604.77" y="980" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#8b9287">17.2 %</text><path d="M705.35 969.6 l3.4 3.4 l-3.4 3.4 l-3.4 -3.4 z" fill="#a8895c"/>
+      <text x="714.95" y="980" font-family="'Cormorant Garamond', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="13" fill="#eee7d7">JavaScript</text>
+      <text x="783.75" y="980" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#8b9287">12.4 %</text><path d="M884.33 969.6 l3.4 3.4 l-3.4 3.4 l-3.4 -3.4 z" fill="#7a6444"/>
+      <text x="893.93" y="980" font-family="'Cormorant Garamond', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="13" fill="#eee7d7">Python</text>
+      <text x="938.13" y="980" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#8b9287">11.5 %</text><path d="M1038.7 969.6 l3.4 3.4 l-3.4 3.4 l-3.4 -3.4 z" fill="#544630"/>
+      <text x="1048.3" y="980" font-family="'Cormorant Garamond', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="13" fill="#eee7d7">Other</text>
+      <text x="1086.2" y="980" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#8b9287">21.5 %</text>
 
     <!-- bas de carte -->
     <g transform="translate(597.2,1080) scale(0.86)" fill="none" stroke="#d2b47c" stroke-opacity="0.42" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
