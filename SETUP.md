@@ -23,7 +23,7 @@ README.md
 PROFILE.md        (bio, dépôts épinglés, liens sociaux à coller sur GitHub)
 profile.json
 assets/            (card.svg, divider.svg, art-head.webp, pill-*.svg)
-assets/fonts/      (Cinzel et Cormorant, intégrées dans la carte)
+assets/fonts/      (Cinzel, Cormorant, et la copie réduite des boutons)
 scripts/generate.mjs      (commande)
 scripts/lib.mjs           (données, palette, GitHub)
 scripts/card.mjs          (dessin de la carte)
@@ -132,5 +132,13 @@ Dans le dépôt : **Settings → Actions → General → Workflow permissions**
 - GitHub n'affiche pas les polices externes dans les SVG. La carte porte donc
   elle-même Cinzel et Cormorant, encodées en données (`scripts/fonts.mjs`).
   Cela ajoute environ 137 Ko au fichier.
-- Les boutons du README gardent les polices du système : y intégrer les mêmes
-  fontes coûterait cinq fois le prix.
+- Les cinq boutons portent une copie réduite de Cormorant, limitée aux lettres
+des libellés (`assets/fonts/pill-cormorant.woff2`, 4,9 Ko, soit 7,9 Ko par
+  bouton). Une lettre absente retombe sur la fonte du système. Pour un nouveau
+  libellé, refais la copie :
+
+  ```bash
+  pyftsubset assets/fonts/cormorant-normal-400.woff2 \
+    --text="WebsiteDiscordYouTubeSteamGitHub" --flavor=woff2 \
+    --layout-features="kern,liga" --output-file=assets/fonts/pill-cormorant.woff2
+  ```

@@ -27,3 +27,17 @@ export function fontFaceCss() {
     .join("\n    ");
   return cached;
 }
+
+/* Boutons : une copie réduite aux lettres des cinq libellés, pour rester légère.
+   Une lettre absente retombe sur la fonte du système. */
+const PILL_FILE = "pill-cormorant.woff2";
+let pillCached = null;
+
+export function pillFontFaceCss() {
+  if (pillCached !== null) return pillCached;
+  const file = path.join(DIR, PILL_FILE);
+  if (!fs.existsSync(file)) return (pillCached = "");
+  const data = fs.readFileSync(file).toString("base64");
+  pillCached = `@font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 400; font-display: block; src: url(data:font/woff2;base64,${data}) format("woff2"); }`;
+  return pillCached;
+}

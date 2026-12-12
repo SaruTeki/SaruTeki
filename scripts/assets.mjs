@@ -3,6 +3,7 @@
  */
 
 import { SERIF, GOLD, GOLD_BRIGHT, INK, esc } from "./lib.mjs";
+import { pillFontFaceCss } from "./fonts.mjs";
 
 const ICONS = {
   site: `<circle cx="0" cy="0" r="7"/><path d="M-7 0h14M0 -7c3 2 3 12 0 14M0 -7c-3 2 -3 12 0 14"/>`,
@@ -24,8 +25,9 @@ const PAD = 13;
 const ICON = 16;
 const GAP = 6;
 
-/* Largeurs mesurées à 13 px ; l'estimation sert à un nouveau libellé. */
-const LABEL_W = { Website: 49, Discord: 48, YouTube: 55, Steam: 37, GitHub: 46 };
+/* Largeurs mesurées dans la fonte à 13 px ; l'estimation sert à un nouveau
+   libellé. Elles incluent la petite interlettre du bouton. */
+const LABEL_W = { Website: 44, Discord: 42, YouTube: 49, Steam: 33, GitHub: 42 };
 
 function pillWidth(label) {
   const text = LABEL_W[label] ?? Math.round(label.length * 7.6);
@@ -39,6 +41,7 @@ export function renderPill(link) {
   const h = PILL_HEIGHT;
   const mid = h / 2;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${h}" viewBox="0 0 ${width} ${h}" role="img" aria-label="${esc(label)}">
+  <style>${pillFontFaceCss()}</style>
   <defs>
     <linearGradient id="pill-bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#0c110d"/>
