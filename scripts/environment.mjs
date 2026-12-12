@@ -31,17 +31,6 @@ function vault() {
     .join("");
 }
 
-/** Fûts de pierre : deux fine colonnes qui encadrent la carte. */
-function columns() {
-  const one = (x, top, bottom) => `<g stroke="${GOLD}" stroke-width="1" fill="none" stroke-opacity="0.14">
-      <path d="M${x} ${top} V${bottom}"/>
-      <path d="M${x - 7} ${top + 8} H${x + 7}"/>
-      <path d="M${x - 7} ${bottom - 8} H${x + 7}"/>
-      <path d="M${x - 7} ${top + 8} v-6 h14 v6" stroke-opacity="0.1"/>
-    </g>`;
-  return one(74, 402, 1058) + one(1126, 402, 1058);
-}
-
 /** Sol de pierre : une ligne de dalles, sous les panneaux. */
 function floor() {
   const joints = [];
@@ -79,9 +68,8 @@ function mist() {
 
 export function renderEnvironment() {
   return `
-    <!-- voûte et fûts -->
+    <!-- voûte et sol -->
     ${vault()}
-    ${columns()}
     ${floor()}
 
     <!-- lumière de lanterne -->

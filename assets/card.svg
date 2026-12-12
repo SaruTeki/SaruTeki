@@ -64,19 +64,8 @@
 
     <!-- décor : salle de pierre, pluie, brume -->
     
-    <!-- voûte et fûts -->
+    <!-- voûte et sol -->
     <path d="M40 470 V150 Q600 34 1160 150 V470" fill="none" stroke="#d2b47c" stroke-opacity="0.12" stroke-width="1"/><path d="M86 478 V184 Q600 64 1114 184 V478" fill="none" stroke="#d2b47c" stroke-opacity="0.09" stroke-width="1"/><path d="M132 486 V218 Q600 94 1068 218 V486" fill="none" stroke="#d2b47c" stroke-opacity="0.06" stroke-width="1"/>
-    <g stroke="#d2b47c" stroke-width="1" fill="none" stroke-opacity="0.14">
-      <path d="M74 402 V1058"/>
-      <path d="M67 410 H81"/>
-      <path d="M67 1050 H81"/>
-      <path d="M67 410 v-6 h14 v6" stroke-opacity="0.1"/>
-    </g><g stroke="#d2b47c" stroke-width="1" fill="none" stroke-opacity="0.14">
-      <path d="M1126 402 V1058"/>
-      <path d="M1119 410 H1133"/>
-      <path d="M1119 1050 H1133"/>
-      <path d="M1119 410 v-6 h14 v6" stroke-opacity="0.1"/>
-    </g>
     <g>
       <path d="M0 1146 H1200" stroke="#d2b47c" stroke-opacity="0.1"/>
       <path d="M60 1146 l8 6" stroke="#d2b47c" stroke-opacity="0.08"/><path d="M124 1146 l8 6" stroke="#d2b47c" stroke-opacity="0.08"/><path d="M188 1146 l8 6" stroke="#d2b47c" stroke-opacity="0.08"/><path d="M252 1146 l8 6" stroke="#d2b47c" stroke-opacity="0.08"/><path d="M316 1146 l8 6" stroke="#d2b47c" stroke-opacity="0.08"/><path d="M380 1146 l8 6" stroke="#d2b47c" stroke-opacity="0.08"/><path d="M444 1146 l8 6" stroke="#d2b47c" stroke-opacity="0.08"/><path d="M508 1146 l8 6" stroke="#d2b47c" stroke-opacity="0.08"/><path d="M572 1146 l8 6" stroke="#d2b47c" stroke-opacity="0.08"/><path d="M636 1146 l8 6" stroke="#d2b47c" stroke-opacity="0.08"/><path d="M700 1146 l8 6" stroke="#d2b47c" stroke-opacity="0.08"/><path d="M764 1146 l8 6" stroke="#d2b47c" stroke-opacity="0.08"/><path d="M828 1146 l8 6" stroke="#d2b47c" stroke-opacity="0.08"/><path d="M892 1146 l8 6" stroke="#d2b47c" stroke-opacity="0.08"/><path d="M956 1146 l8 6" stroke="#d2b47c" stroke-opacity="0.08"/><path d="M1020 1146 l8 6" stroke="#d2b47c" stroke-opacity="0.08"/><path d="M1084 1146 l8 6" stroke="#d2b47c" stroke-opacity="0.08"/><path d="M1148 1146 l8 6" stroke="#d2b47c" stroke-opacity="0.08"/>
@@ -94,11 +83,11 @@
   
 
     <!-- sceau -->
-    <circle cx="172" cy="194" r="168" fill="url(#halo)" class="breathe"/>
-    <circle cx="172" cy="194" r="128" fill="none" stroke="#d2b47c" stroke-opacity="0.3"/>
-    <circle cx="172" cy="194" r="112" fill="none" stroke="#d2b47c" stroke-opacity="0.14"/>
-    <path d="M172 62.4 l3.6 3.6 l-3.6 3.6 l-3.6 -3.6 z" fill="#d2b47c" fill-opacity="0.8"/><path d="M262.51 99.89 l3.6 3.6 l-3.6 3.6 l-3.6 -3.6 z" fill="#d2b47c" fill-opacity="0.4"/><path d="M300 190.4 l3.6 3.6 l-3.6 3.6 l-3.6 -3.6 z" fill="#d2b47c" fill-opacity="0.8"/><path d="M262.51 280.91 l3.6 3.6 l-3.6 3.6 l-3.6 -3.6 z" fill="#d2b47c" fill-opacity="0.4"/><path d="M172 318.4 l3.6 3.6 l-3.6 3.6 l-3.6 -3.6 z" fill="#d2b47c" fill-opacity="0.8"/><path d="M81.49 280.91 l3.6 3.6 l-3.6 3.6 l-3.6 -3.6 z" fill="#d2b47c" fill-opacity="0.4"/><path d="M44 190.4 l3.6 3.6 l-3.6 3.6 l-3.6 -3.6 z" fill="#d2b47c" fill-opacity="0.8"/><path d="M81.49 99.89 l3.6 3.6 l-3.6 3.6 l-3.6 -3.6 z" fill="#d2b47c" fill-opacity="0.4"/>
-    <g transform="translate(90.33,96) scale(0.5444444444444444)" fill="none" stroke="#efddb4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M150 22 246 110 232 288 150 338 68 288 54 110Z" opacity=".5"/>
+    <circle cx="188" cy="208" r="168" fill="url(#halo)" class="breathe"/>
+    <circle cx="188" cy="208" r="128" fill="none" stroke="#d2b47c" stroke-opacity="0.3"/>
+    <circle cx="188" cy="208" r="112" fill="none" stroke="#d2b47c" stroke-opacity="0.14"/>
+    <path d="M188 76.4 l3.6 3.6 l-3.6 3.6 l-3.6 -3.6 z" fill="#d2b47c" fill-opacity="0.8"/><path d="M278.51 113.89 l3.6 3.6 l-3.6 3.6 l-3.6 -3.6 z" fill="#d2b47c" fill-opacity="0.4"/><path d="M316 204.4 l3.6 3.6 l-3.6 3.6 l-3.6 -3.6 z" fill="#d2b47c" fill-opacity="0.8"/><path d="M278.51 294.91 l3.6 3.6 l-3.6 3.6 l-3.6 -3.6 z" fill="#d2b47c" fill-opacity="0.4"/><path d="M188 332.4 l3.6 3.6 l-3.6 3.6 l-3.6 -3.6 z" fill="#d2b47c" fill-opacity="0.8"/><path d="M97.49 294.91 l3.6 3.6 l-3.6 3.6 l-3.6 -3.6 z" fill="#d2b47c" fill-opacity="0.4"/><path d="M60 204.4 l3.6 3.6 l-3.6 3.6 l-3.6 -3.6 z" fill="#d2b47c" fill-opacity="0.8"/><path d="M97.49 113.89 l3.6 3.6 l-3.6 3.6 l-3.6 -3.6 z" fill="#d2b47c" fill-opacity="0.4"/>
+    <g transform="translate(106.33,110) scale(0.5444444444444444)" fill="none" stroke="#efddb4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M150 22 246 110 232 288 150 338 68 288 54 110Z" opacity=".5"/>
       <path d="M150 46 224 118 214 276 150 314 86 276 76 118Z" opacity=".22"/>
       <path d="M150 46V314" opacity=".3"/>
       <path d="M150 76A34 34 0 1 0 178 133 27 27 0 1 1 150 76Z" opacity=".92"/>
@@ -112,43 +101,36 @@
       <path d="M112 292h76M120 300h60M138 314h24" opacity=".4"/>
       <path d="M150 324v8" opacity=".4"/>
       <circle cx="150" cy="338" r="2" fill="currentColor" stroke="none" opacity=".7"/></g>
-    <g transform="translate(90.33,96) scale(0.5444444444444444)" fill="#efddb4" opacity=".55"><path d="M72 196l3 6-3 6-3-6Z"/><path d="M228 196l3 6-3 6-3-6Z"/><path d="M150 150l2.5 5-2.5 5-2.5-5Z"/></g>
+    <g transform="translate(106.33,110) scale(0.5444444444444444)" fill="#efddb4" opacity=".55"><path d="M72 196l3 6-3 6-3-6Z"/><path d="M228 196l3 6-3 6-3-6Z"/><path d="M150 150l2.5 5-2.5 5-2.5-5Z"/></g>
 
     <!-- nom -->
-    <text x="700" y="214" text-anchor="middle" font-family="'Cinzel', 'Trajan Pro', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif" font-size="84" fill="#d2b47c" opacity="0.22" filter="url(#soft-glow)" letter-spacing="2">SaruTeki</text>
-    <text x="700" y="214" text-anchor="middle" font-family="'Cinzel', 'Trajan Pro', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif" font-size="84" fill="url(#name-fill)" letter-spacing="2">SaruTeki</text>
-    <g transform="translate(570.4,236) scale(0.72)" fill="none" stroke="#d2b47c" stroke-opacity="0.5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <text x="752" y="228" text-anchor="middle" font-family="'Cinzel', 'Trajan Pro', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif" font-size="84" fill="#d2b47c" opacity="0.22" filter="url(#soft-glow)" letter-spacing="2">SaruTeki</text>
+    <text x="752" y="228" text-anchor="middle" font-family="'Cinzel', 'Trajan Pro', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif" font-size="84" fill="url(#name-fill)" letter-spacing="2">SaruTeki</text>
+    <g transform="translate(622.4,250) scale(0.72)" fill="none" stroke="#d2b47c" stroke-opacity="0.5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
       <path d="M180 22C164 22 156 14 140 14c-12 0-16 9-8 12 6 2.4 8-5 1-6-6-.8-10 3-14 6"/><path d="M140 14c6-6 14-8 22-5"/><path d="M112 22c-6 6-16 6-22 1"/><path d="M180 18v-6"/><path d="M180 4l4.6 5.6-4.6 5.6-4.6-5.6Z"/>
       <g transform="translate(360 0) scale(-1 1)"><path d="M180 22C164 22 156 14 140 14c-12 0-16 9-8 12 6 2.4 8-5 1-6-6-.8-10 3-14 6"/><path d="M140 14c6-6 14-8 22-5"/><path d="M112 22c-6 6-16 6-22 1"/></g>
       <circle cx="180" cy="25" r="1.4" fill="#d2b47c" stroke="none"/>
       <circle cx="152" cy="6.5" r="1.1" fill="#d2b47c" stroke="none" opacity=".7"/>
       <circle cx="208" cy="6.5" r="1.1" fill="#d2b47c" stroke="none" opacity=".7"/>
     </g>
-    <text x="700" y="292" text-anchor="middle" font-family="'Cinzel', 'Trajan Pro', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif" font-size="11.5" fill="#8b9287" letter-spacing="5">THE LOST DEVELOPER</text>
-    <g transform="translate(590,352) scale(0.9)" fill="none" stroke="#d2b47c" stroke-opacity="0.28" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M180 22C164 22 156 14 140 14c-12 0-16 9-8 12 6 2.4 8-5 1-6-6-.8-10 3-14 6"/><path d="M140 14c6-6 14-8 22-5"/><path d="M112 22c-6 6-16 6-22 1"/><path d="M180 18v-6"/><path d="M180 4l4.6 5.6-4.6 5.6-4.6-5.6Z"/>
-      <g transform="translate(360 0) scale(-1 1)"><path d="M180 22C164 22 156 14 140 14c-12 0-16 9-8 12 6 2.4 8-5 1-6-6-.8-10 3-14 6"/><path d="M140 14c6-6 14-8 22-5"/><path d="M112 22c-6 6-16 6-22 1"/></g>
-      <circle cx="180" cy="25" r="1.4" fill="#d2b47c" stroke="none"/>
-      <circle cx="152" cy="6.5" r="1.1" fill="#d2b47c" stroke="none" opacity=".7"/>
-      <circle cx="208" cy="6.5" r="1.1" fill="#d2b47c" stroke="none" opacity=".7"/>
-    </g>
+    <text x="752" y="306" text-anchor="middle" font-family="'Cinzel', 'Trajan Pro', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif" font-size="11.5" fill="#8b9287" letter-spacing="5">THE LOST DEVELOPER</text>
 
     <!-- braises -->
     <circle cx="149.34" cy="964.43" r="2.01" fill="#efddb4" opacity="0.16" class="ember" style="--o:0.16;--r:108.07px;--d:13.57s;--delay:-6.34s"/><circle cx="942.12" cy="876.52" r="0.87" fill="#efddb4" opacity="0.32" class="ember" style="--o:0.32;--r:58.22px;--d:15.91s;--delay:-0.4s"/><circle cx="747.86" cy="992.86" r="1.86" fill="#efddb4" opacity="0.13" class="ember" style="--o:0.13;--r:82.62px;--d:19.34s;--delay:-3.6s"/><circle cx="917.49" cy="809.7" r="0.94" fill="#efddb4" opacity="0.22" class="ember" style="--o:0.22;--r:86.68px;--d:13.4s;--delay:-7.45s"/><circle cx="671.11" cy="717.57" r="0.79" fill="#efddb4" opacity="0.36" class="ember" style="--o:0.36;--r:79.19px;--d:16.6s;--delay:-0.38s"/><circle cx="1149.42" cy="309.26" r="2.02" fill="#efddb4" opacity="0.17" class="ember" style="--o:0.17;--r:44.33px;--d:20.45s;--delay:-9.88s"/><circle cx="1076.35" cy="980.93" r="0.98" fill="#efddb4" opacity="0.26" class="ember" style="--o:0.26;--r:44.56px;--d:13.38s;--delay:-0.51s"/><circle cx="967.43" cy="231.01" r="1.72" fill="#efddb4" opacity="0.28" class="ember" style="--o:0.28;--r:63.27px;--d:22.88s;--delay:-3.07s"/><circle cx="1111.59" cy="883.92" r="0.85" fill="#efddb4" opacity="0.25" class="ember" style="--o:0.25;--r:90.69px;--d:13.51s;--delay:-8.85s"/><circle cx="884.63" cy="279.45" r="1.25" fill="#efddb4" opacity="0.12" class="ember" style="--o:0.12;--r:43.19px;--d:16.07s;--delay:-1.3s"/><circle cx="770.47" cy="181.93" r="1.89" fill="#efddb4" opacity="0.12" class="ember" style="--o:0.12;--r:68.8px;--d:21.85s;--delay:-5.64s"/><circle cx="264.51" cy="989.6" r="1.02" fill="#efddb4" opacity="0.19" class="ember" style="--o:0.19;--r:99.59px;--d:14.3s;--delay:-2.91s"/><circle cx="1096.8" cy="303.16" r="1.45" fill="#efddb4" opacity="0.29" class="ember" style="--o:0.29;--r:43.07px;--d:18.64s;--delay:-5.55s"/><circle cx="167.55" cy="789.92" r="1.52" fill="#efddb4" opacity="0.11" class="ember" style="--o:0.11;--r:119.07px;--d:15.91s;--delay:-4.74s"/><circle cx="976.6" cy="218.29" r="1.39" fill="#efddb4" opacity="0.21" class="ember" style="--o:0.21;--r:44.1px;--d:18.55s;--delay:-7.29s"/><circle cx="227.58" cy="482.01" r="0.78" fill="#efddb4" opacity="0.32" class="ember" style="--o:0.32;--r:64.54px;--d:17.74s;--delay:-6.39s"/><circle cx="106.74" cy="902.8" r="0.78" fill="#efddb4" opacity="0.11" class="ember" style="--o:0.11;--r:110.83px;--d:20.29s;--delay:-4.53s"/><circle cx="1107.55" cy="329.47" r="1.11" fill="#efddb4" opacity="0.4" class="ember" style="--o:0.4;--r:50.37px;--d:19.39s;--delay:-2.2s"/><circle cx="256.96" cy="610.14" r="1.59" fill="#efddb4" opacity="0.12" class="ember" style="--o:0.12;--r:85.08px;--d:17.53s;--delay:-6.02s"/><circle cx="860.12" cy="656.87" r="0.76" fill="#efddb4" opacity="0.19" class="ember" style="--o:0.19;--r:63.29px;--d:15.2s;--delay:-0.58s"/><circle cx="151.8" cy="570.66" r="1.2" fill="#efddb4" opacity="0.37" class="ember" style="--o:0.37;--r:84.41px;--d:19.02s;--delay:-4.65s"/><circle cx="478.58" cy="169.76" r="1.74" fill="#efddb4" opacity="0.14" class="ember" style="--o:0.14;--r:77.93px;--d:13.58s;--delay:-0.17s"/><circle cx="1000" cy="172.4" r="0.75" fill="#efddb4" opacity="0.27" class="ember" style="--o:0.27;--r:98.33px;--d:17.65s;--delay:-3.2s"/><circle cx="289.56" cy="387.59" r="2.08" fill="#efddb4" opacity="0.19" class="ember" style="--o:0.19;--r:91.12px;--d:13.17s;--delay:-9.63s"/><circle cx="637.35" cy="702.89" r="0.77" fill="#efddb4" opacity="0.27" class="ember" style="--o:0.27;--r:76.21px;--d:16.2s;--delay:-1.97s"/><circle cx="695.25" cy="156.69" r="1.13" fill="#efddb4" opacity="0.24" class="ember" style="--o:0.24;--r:57.6px;--d:22.63s;--delay:-0.7s"/>
 
     <!-- colonne de gauche -->
-    <path d="M40 372 V1104" stroke="#d2b47c" stroke-opacity="0.16"/>
-    <path d="M328 372 V1104" stroke="#d2b47c" stroke-opacity="0.16"/>
+    <path d="M44 372 V1104" stroke="#d2b47c" stroke-opacity="0.16"/>
+    <path d="M332 372 V1104" stroke="#d2b47c" stroke-opacity="0.16"/>
     <g fill="#d2b47c" fill-opacity="0.5">
-      <path d="M40 366 l4 4 l-4 4 l-4 -4 z"/>
-      <path d="M328 366 l4 4 l-4 4 l-4 -4 z"/>
-      <path d="M40 1104 l4 4 l-4 4 l-4 -4 z"/>
-      <path d="M328 1104 l4 4 l-4 4 l-4 -4 z"/>
+      <path d="M44 366 l4 4 l-4 4 l-4 -4 z"/>
+      <path d="M332 366 l4 4 l-4 4 l-4 -4 z"/>
+      <path d="M44 1104 l4 4 l-4 4 l-4 -4 z"/>
+      <path d="M332 1104 l4 4 l-4 4 l-4 -4 z"/>
     </g>
 
-    <text x="184" y="424" text-anchor="middle" font-family="'Cormorant Garamond', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="15.5" font-style="italic" fill="#cfc9ba">Exploring ideas, one project at a time.</text>
+    <text x="188" y="424" text-anchor="middle" font-family="'Cormorant Garamond', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="15.5" font-style="italic" fill="#cfc9ba">Exploring ideas, one project at a time.</text>
 
-    <g transform="translate(104.8,456) scale(0.44)" fill="none" stroke="#d2b47c" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(108.8,456) scale(0.44)" fill="none" stroke="#d2b47c" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
       <path d="M180 22C164 22 156 14 140 14c-12 0-16 9-8 12 6 2.4 8-5 1-6-6-.8-10 3-14 6"/><path d="M140 14c6-6 14-8 22-5"/><path d="M112 22c-6 6-16 6-22 1"/><path d="M180 18v-6"/><path d="M180 4l4.6 5.6-4.6 5.6-4.6-5.6Z"/>
       <g transform="translate(360 0) scale(-1 1)"><path d="M180 22C164 22 156 14 140 14c-12 0-16 9-8 12 6 2.4 8-5 1-6-6-.8-10 3-14 6"/><path d="M140 14c6-6 14-8 22-5"/><path d="M112 22c-6 6-16 6-22 1"/></g>
       <circle cx="180" cy="25" r="1.4" fill="#d2b47c" stroke="none"/>
@@ -156,14 +138,14 @@
       <circle cx="208" cy="6.5" r="1.1" fill="#d2b47c" stroke="none" opacity=".7"/>
     </g>
 
-    <text x="184" y="502" text-anchor="middle" font-family="'Cinzel', 'Trajan Pro', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif" font-size="10" fill="#8b9287" letter-spacing="2.6">TECH STACK</text>
-    <rect x="85" y="520" width="42" height="42" rx="2" fill="#0a0f0b" stroke="#d2b47c" stroke-opacity="0.34"/>
-      <text x="106" y="546" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#cfc9ba">TS</text><rect x="137" y="520" width="42" height="42" rx="2" fill="#0a0f0b" stroke="#d2b47c" stroke-opacity="0.34"/>
-      <text x="158" y="546" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#cfc9ba">CS</text><rect x="189" y="520" width="42" height="42" rx="2" fill="#0a0f0b" stroke="#d2b47c" stroke-opacity="0.34"/>
-      <text x="210" y="546" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#cfc9ba">JS</text><rect x="241" y="520" width="42" height="42" rx="2" fill="#0a0f0b" stroke="#d2b47c" stroke-opacity="0.34"/>
-      <text x="262" y="546" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#cfc9ba">PY</text>
+    <text x="188" y="502" text-anchor="middle" font-family="'Cinzel', 'Trajan Pro', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif" font-size="10" fill="#8b9287" letter-spacing="2.6">TECH STACK</text>
+    <rect x="89" y="520" width="42" height="42" rx="2" fill="#0a0f0b" stroke="#d2b47c" stroke-opacity="0.34"/>
+      <text x="110" y="546" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#cfc9ba">TS</text><rect x="141" y="520" width="42" height="42" rx="2" fill="#0a0f0b" stroke="#d2b47c" stroke-opacity="0.34"/>
+      <text x="162" y="546" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#cfc9ba">CS</text><rect x="193" y="520" width="42" height="42" rx="2" fill="#0a0f0b" stroke="#d2b47c" stroke-opacity="0.34"/>
+      <text x="214" y="546" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#cfc9ba">JS</text><rect x="245" y="520" width="42" height="42" rx="2" fill="#0a0f0b" stroke="#d2b47c" stroke-opacity="0.34"/>
+      <text x="266" y="546" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#cfc9ba">PY</text>
 
-    <g transform="translate(104.8,600) scale(0.44)" fill="none" stroke="#d2b47c" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(108.8,600) scale(0.44)" fill="none" stroke="#d2b47c" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
       <path d="M180 22C164 22 156 14 140 14c-12 0-16 9-8 12 6 2.4 8-5 1-6-6-.8-10 3-14 6"/><path d="M140 14c6-6 14-8 22-5"/><path d="M112 22c-6 6-16 6-22 1"/><path d="M180 18v-6"/><path d="M180 4l4.6 5.6-4.6 5.6-4.6-5.6Z"/>
       <g transform="translate(360 0) scale(-1 1)"><path d="M180 22C164 22 156 14 140 14c-12 0-16 9-8 12 6 2.4 8-5 1-6-6-.8-10 3-14 6"/><path d="M140 14c6-6 14-8 22-5"/><path d="M112 22c-6 6-16 6-22 1"/></g>
       <circle cx="180" cy="25" r="1.4" fill="#d2b47c" stroke="none"/>
@@ -171,13 +153,13 @@
       <circle cx="208" cy="6.5" r="1.1" fill="#d2b47c" stroke="none" opacity=".7"/>
     </g>
 
-    <text x="184" y="644" text-anchor="middle" font-family="'Cinzel', 'Trajan Pro', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif" font-size="10" fill="#8b9287" letter-spacing="2.6">FOCUS</text>
-    <path d="M124 676 l4 4 l-4 4 l-4 -4 z" fill="#d2b47c" fill-opacity="0.6"/>
-          <text x="184" y="680" text-anchor="middle" font-family="'Cormorant Garamond', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="13" fill="#cfc9ba">Developer tooling</text><path d="M124 702 l4 4 l-4 4 l-4 -4 z" fill="#d2b47c" fill-opacity="0.6"/>
-          <text x="184" y="706" text-anchor="middle" font-family="'Cormorant Garamond', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="13" fill="#cfc9ba">Discord plugins</text><path d="M124 728 l4 4 l-4 4 l-4 -4 z" fill="#d2b47c" fill-opacity="0.6"/>
-          <text x="184" y="732" text-anchor="middle" font-family="'Cormorant Garamond', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="13" fill="#cfc9ba">Game interfaces</text>
+    <text x="188" y="644" text-anchor="middle" font-family="'Cinzel', 'Trajan Pro', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif" font-size="10" fill="#8b9287" letter-spacing="2.6">FOCUS</text>
+    <path d="M129 676 l4 4 l-4 4 l-4 -4 z" fill="#d2b47c" fill-opacity="0.6"/>
+          <text x="188" y="680" text-anchor="middle" font-family="'Cormorant Garamond', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="13" fill="#cfc9ba">Developer tooling</text><path d="M129 702 l4 4 l-4 4 l-4 -4 z" fill="#d2b47c" fill-opacity="0.6"/>
+          <text x="188" y="706" text-anchor="middle" font-family="'Cormorant Garamond', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="13" fill="#cfc9ba">Discord plugins</text><path d="M129 728 l4 4 l-4 4 l-4 -4 z" fill="#d2b47c" fill-opacity="0.6"/>
+          <text x="188" y="732" text-anchor="middle" font-family="'Cormorant Garamond', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="13" fill="#cfc9ba">Game interfaces</text>
 
-    <g transform="translate(104.8,772) scale(0.44)" fill="none" stroke="#d2b47c" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(108.8,772) scale(0.44)" fill="none" stroke="#d2b47c" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
       <path d="M180 22C164 22 156 14 140 14c-12 0-16 9-8 12 6 2.4 8-5 1-6-6-.8-10 3-14 6"/><path d="M140 14c6-6 14-8 22-5"/><path d="M112 22c-6 6-16 6-22 1"/><path d="M180 18v-6"/><path d="M180 4l4.6 5.6-4.6 5.6-4.6-5.6Z"/>
       <g transform="translate(360 0) scale(-1 1)"><path d="M180 22C164 22 156 14 140 14c-12 0-16 9-8 12 6 2.4 8-5 1-6-6-.8-10 3-14 6"/><path d="M140 14c6-6 14-8 22-5"/><path d="M112 22c-6 6-16 6-22 1"/></g>
       <circle cx="180" cy="25" r="1.4" fill="#d2b47c" stroke="none"/>
@@ -185,16 +167,19 @@
       <circle cx="208" cy="6.5" r="1.1" fill="#d2b47c" stroke="none" opacity=".7"/>
     </g>
 
-    <text x="184" y="816" text-anchor="middle" font-family="'Cinzel', 'Trajan Pro', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif" font-size="10" fill="#8b9287" letter-spacing="2.6">PROFILE</text>
-    <text x="184" y="848" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#efddb4">saruteki.freebuff.site</text>
-    <text x="184" y="872" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#8b9287">12 Dec 2026</text>
+    <text x="188" y="816" text-anchor="middle" font-family="'Cinzel', 'Trajan Pro', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif" font-size="10" fill="#8b9287" letter-spacing="2.6">PROFILE</text>
+    <text x="188" y="848" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#efddb4">saruteki.freebuff.site</text>
+    <text x="188" y="872" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#8b9287">12 Dec 2026</text>
 
-    <circle cx="184" cy="972" r="62" fill="none" stroke="#d2b47c" stroke-opacity="0.18"/>
-    <g transform="translate(184,968) scale(2.1)" stroke="#efddb4" stroke-opacity="0.8" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M-7 -30 h14M-7 -30 v5M7 -30 v5"/>
-      <path d="M-9 -25 h18 l-2 28 h-14 z"/>
-      <path d="M-4 -18 h8 v13 h-8 z" fill="#efddb4" fill-opacity="0.26" stroke="none"/>
-      <path d="M-8 5 h16"/>
+    <circle cx="188" cy="972" r="62" fill="none" stroke="#d2b47c" stroke-opacity="0.18"/>
+    <g transform="translate(188,964) scale(2.1)" stroke="#efddb4" stroke-opacity="0.8" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="0" cy="-32" r="4" stroke-opacity="0.6"/>
+      <path d="M-6 -26 h12"/>
+      <path d="M-10 -20 h20 l-3 30 h-14 z"/>
+      <path d="M-4 -20 l-1 30M4 -20 l1 30" stroke-opacity="0.3"/>
+      <path d="M0 -10c5 5 7 9 7 12a7 7 0 0 1 -14 0c0 -3 2 -7 7 -12z" fill="#efddb4" fill-opacity="0.28" stroke="none"/>
+      <path d="M-9 10 h18"/>
+      <path d="M-6 10 v5 h12 v-5" stroke-opacity="0.5"/>
     </g>
 
     <!-- panneau statistiques -->
@@ -259,7 +244,7 @@
       <text x="541.6" y="1006" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#8b9287">21.5 %</text>
 
     <!-- bas de carte -->
-    <g transform="translate(445.2,1080) scale(0.86)" fill="none" stroke="#d2b47c" stroke-opacity="0.42" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(597.2,1080) scale(0.86)" fill="none" stroke="#d2b47c" stroke-opacity="0.42" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
       <path d="M180 22C164 22 156 14 140 14c-12 0-16 9-8 12 6 2.4 8-5 1-6-6-.8-10 3-14 6"/><path d="M140 14c6-6 14-8 22-5"/><path d="M112 22c-6 6-16 6-22 1"/><path d="M180 18v-6"/><path d="M180 4l4.6 5.6-4.6 5.6-4.6-5.6Z"/>
       <g transform="translate(360 0) scale(-1 1)"><path d="M180 22C164 22 156 14 140 14c-12 0-16 9-8 12 6 2.4 8-5 1-6-6-.8-10 3-14 6"/><path d="M140 14c6-6 14-8 22-5"/><path d="M112 22c-6 6-16 6-22 1"/></g>
       <circle cx="180" cy="25" r="1.4" fill="#d2b47c" stroke="none"/>

@@ -67,9 +67,13 @@ export function renderCard(data, cfg) {
   const site = (data.site || "").replace(/^https?:\/\//, "").replace(/\/$/, "");
   const today = new Date(`${dayKey(new Date())}T00:00:00Z`);
 
+  /* Axes de la carte : la colonne de gauche, puis la colonne des panneaux. */
+  const colCx = 188;
+  const mainCx = 752;
+
   /* --- en-tête : sceau + nom --- */
-  const emblemCx = 172;
-  const emblemCy = 194;
+  const emblemCx = colCx;
+  const emblemCy = 208;
   const studRing = Array.from({ length: 8 }, (_, index) => {
     const angle = (index / 8) * Math.PI * 2 - Math.PI / 2;
     const x = emblemCx + Math.cos(angle) * 128;
@@ -219,7 +223,7 @@ export function renderCard(data, cfg) {
   const techNames = data.languages.head.map((item) => item.name).slice(0, 5);
   const chipW = 42;
   const chipGap = 10;
-  const chipStart = 184 - ((techNames.length * chipW + (techNames.length - 1) * chipGap) / 2);
+  const chipStart = colCx - ((techNames.length * chipW + (techNames.length - 1) * chipGap) / 2);
   const techChips = techNames
     .map((name, index) => {
       const x = chipStart + index * (chipW + chipGap);
@@ -320,55 +324,57 @@ export function renderCard(data, cfg) {
     ${sigil(emblemCx, emblemCy, 196)}
 
     <!-- nom -->
-    <text x="700" y="214" text-anchor="middle" font-family="${DISPLAY}" font-size="${nameSize}" fill="${GOLD}" opacity="0.22" filter="url(#soft-glow)" letter-spacing="2">${esc(data.login)}</text>
-    <text x="700" y="214" text-anchor="middle" font-family="${DISPLAY}" font-size="${nameSize}" fill="url(#name-fill)" letter-spacing="2">${esc(data.login)}</text>
-    ${ornament(700, 236, 0.72, 0.5)}
-    <text x="700" y="292" text-anchor="middle" font-family="${DISPLAY}" font-size="11.5" fill="${MUTED}" letter-spacing="5">${esc(tagline)}</text>
-    ${ornament(752, 352, 0.9, 0.28)}
+    <text x="${mainCx}" y="228" text-anchor="middle" font-family="${DISPLAY}" font-size="${nameSize}" fill="${GOLD}" opacity="0.22" filter="url(#soft-glow)" letter-spacing="2">${esc(data.login)}</text>
+    <text x="${mainCx}" y="228" text-anchor="middle" font-family="${DISPLAY}" font-size="${nameSize}" fill="url(#name-fill)" letter-spacing="2">${esc(data.login)}</text>
+    ${ornament(mainCx, 250, 0.72, 0.5)}
+    <text x="${mainCx}" y="306" text-anchor="middle" font-family="${DISPLAY}" font-size="11.5" fill="${MUTED}" letter-spacing="5">${esc(tagline)}</text>
 
     <!-- braises -->
     ${embers}
 
     <!-- colonne de gauche -->
-    <path d="M40 372 V1104" stroke="${GOLD}" stroke-opacity="0.16"/>
-    <path d="M328 372 V1104" stroke="${GOLD}" stroke-opacity="0.16"/>
+    <path d="M44 372 V1104" stroke="${GOLD}" stroke-opacity="0.16"/>
+    <path d="M332 372 V1104" stroke="${GOLD}" stroke-opacity="0.16"/>
     <g fill="${GOLD}" fill-opacity="0.5">
-      <path d="M40 366 l4 4 l-4 4 l-4 -4 z"/>
-      <path d="M328 366 l4 4 l-4 4 l-4 -4 z"/>
-      <path d="M40 1104 l4 4 l-4 4 l-4 -4 z"/>
-      <path d="M328 1104 l4 4 l-4 4 l-4 -4 z"/>
+      <path d="M44 366 l4 4 l-4 4 l-4 -4 z"/>
+      <path d="M332 366 l4 4 l-4 4 l-4 -4 z"/>
+      <path d="M44 1104 l4 4 l-4 4 l-4 -4 z"/>
+      <path d="M332 1104 l4 4 l-4 4 l-4 -4 z"/>
     </g>
 
-    <text x="184" y="424" text-anchor="middle" font-family="${SERIF}" font-size="15.5" font-style="italic" fill="${INK_SOFT}">${esc(intro)}</text>
+    <text x="${colCx}" y="424" text-anchor="middle" font-family="${SERIF}" font-size="15.5" font-style="italic" fill="${INK_SOFT}">${esc(intro)}</text>
 
-    ${ornament(184, 456, 0.44, 0.4)}
+    ${ornament(colCx, 456, 0.44, 0.4)}
 
-    <text x="184" y="502" text-anchor="middle" font-family="${DISPLAY}" font-size="10" fill="${MUTED}" letter-spacing="2.6">TECH STACK</text>
+    <text x="${colCx}" y="502" text-anchor="middle" font-family="${DISPLAY}" font-size="10" fill="${MUTED}" letter-spacing="2.6">TECH STACK</text>
     ${techChips}
 
-    ${ornament(184, 600, 0.44, 0.4)}
+    ${ornament(colCx, 600, 0.44, 0.4)}
 
-    <text x="184" y="644" text-anchor="middle" font-family="${DISPLAY}" font-size="10" fill="${MUTED}" letter-spacing="2.6">FOCUS</text>
+    <text x="${colCx}" y="644" text-anchor="middle" font-family="${DISPLAY}" font-size="10" fill="${MUTED}" letter-spacing="2.6">FOCUS</text>
     ${focus
       .map(
         (item, index) =>
-          `<path d="M124 ${680 + index * 26 - 4} l4 4 l-4 4 l-4 -4 z" fill="${GOLD}" fill-opacity="0.6"/>
-          <text x="184" y="${680 + index * 26}" text-anchor="middle" font-family="${SERIF}" font-size="13" fill="${INK_SOFT}">${esc(item)}</text>`,
+          `<path d="M129 ${680 + index * 26 - 4} l4 4 l-4 4 l-4 -4 z" fill="${GOLD}" fill-opacity="0.6"/>
+          <text x="${colCx}" y="${680 + index * 26}" text-anchor="middle" font-family="${SERIF}" font-size="13" fill="${INK_SOFT}">${esc(item)}</text>`,
       )
       .join("")}
 
-    ${ornament(184, 772, 0.44, 0.4)}
+    ${ornament(colCx, 772, 0.44, 0.4)}
 
-    <text x="184" y="816" text-anchor="middle" font-family="${DISPLAY}" font-size="10" fill="${MUTED}" letter-spacing="2.6">PROFILE</text>
-    ${site ? `<text x="184" y="848" text-anchor="middle" font-family="${MONO}" font-size="11" fill="${GOLD_BRIGHT}">${esc(site)}</text>` : ""}
-    <text x="184" y="872" text-anchor="middle" font-family="${MONO}" font-size="11" fill="${MUTED}">${esc(shortDate(today))}</text>
+    <text x="${colCx}" y="816" text-anchor="middle" font-family="${DISPLAY}" font-size="10" fill="${MUTED}" letter-spacing="2.6">PROFILE</text>
+    ${site ? `<text x="${colCx}" y="848" text-anchor="middle" font-family="${MONO}" font-size="11" fill="${GOLD_BRIGHT}">${esc(site)}</text>` : ""}
+    <text x="${colCx}" y="872" text-anchor="middle" font-family="${MONO}" font-size="11" fill="${MUTED}">${esc(shortDate(today))}</text>
 
-    <circle cx="184" cy="972" r="62" fill="none" stroke="${GOLD}" stroke-opacity="0.18"/>
-    <g transform="translate(184,968) scale(2.1)" stroke="${GOLD_BRIGHT}" stroke-opacity="0.8" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M-7 -30 h14M-7 -30 v5M7 -30 v5"/>
-      <path d="M-9 -25 h18 l-2 28 h-14 z"/>
-      <path d="M-4 -18 h8 v13 h-8 z" fill="${GOLD_BRIGHT}" fill-opacity="0.26" stroke="none"/>
-      <path d="M-8 5 h16"/>
+    <circle cx="${colCx}" cy="972" r="62" fill="none" stroke="${GOLD}" stroke-opacity="0.18"/>
+    <g transform="translate(${colCx},964) scale(2.1)" stroke="${GOLD_BRIGHT}" stroke-opacity="0.8" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="0" cy="-32" r="4" stroke-opacity="0.6"/>
+      <path d="M-6 -26 h12"/>
+      <path d="M-10 -20 h20 l-3 30 h-14 z"/>
+      <path d="M-4 -20 l-1 30M4 -20 l1 30" stroke-opacity="0.3"/>
+      <path d="M0 -10c5 5 7 9 7 12a7 7 0 0 1 -14 0c0 -3 2 -7 7 -12z" fill="${GOLD_BRIGHT}" fill-opacity="0.28" stroke="none"/>
+      <path d="M-9 10 h18"/>
+      <path d="M-6 10 v5 h12 v-5" stroke-opacity="0.5"/>
     </g>
 
     <!-- panneau statistiques -->
@@ -396,7 +402,7 @@ export function renderCard(data, cfg) {
     ${legend}
 
     <!-- bas de carte -->
-    ${ornament(600, 1080, 0.86, 0.42)}
+    ${ornament(mainCx, 1080, 0.86, 0.42)}
 
     <!-- grain et vignette -->
     <rect x="0" y="0" width="${CARD_W}" height="${CARD_H}" fill="url(#grain)"/>
