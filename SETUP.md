@@ -23,6 +23,7 @@ README.md
 PROFILE.md        (bio, dépôts épinglés, liens sociaux à coller sur GitHub)
 profile.json
 assets/            (card.svg, divider.svg, art-head.webp, pill-*.svg)
+assets/fonts/      (Cinzel et Cormorant, intégrées dans la carte)
 scripts/generate.mjs      (commande)
 scripts/lib.mjs           (données, palette, GitHub)
 scripts/card.mjs          (dessin de la carte)
@@ -128,5 +129,8 @@ Dans le dépôt : **Settings → Actions → General → Workflow permissions**
 - Avec le `GITHUB_TOKEN` du workflow, la carte compte aussi les dépôts privés.
 - Les liens dans une image SVG ne sont pas cliquables sur GitHub : les cinq
   boutons sont des images séparées, entourées de balises `<a>` dans le README.
-- GitHub n'affiche pas les polices externes dans les SVG : la carte utilise les
-  polices du système. Le rendu peut varier selon l'appareil.
+- GitHub n'affiche pas les polices externes dans les SVG. La carte porte donc
+  elle-même Cinzel et Cormorant, encodées en données (`scripts/fonts.mjs`).
+  Cela ajoute environ 137 Ko au fichier.
+- Les boutons du README gardent les polices du système : y intégrer les mêmes
+  fontes coûterait cinq fois le prix.

@@ -9,6 +9,7 @@ import {
   esc, n, dayKey, shortDate, MONTHS,
 } from "./lib.mjs";
 import { renderEnvironment } from "./environment.mjs";
+import { fontFaceCss } from "./fonts.mjs";
 
 /* Sceau du site : mêmes tracés que le symbole « saru-sigil » de index.html. */
 const SIGIL_MAIN = `<path d="M150 22 246 110 232 288 150 338 68 288 54 110Z" opacity=".5"/>
@@ -104,7 +105,7 @@ export function renderCard(data, cfg) {
             : `<path d="M-8 8v-9M0 8v-15M8 8v-6"/><path d="M-10 8h20"/>`
     }</g>
     <text x="${n(cx)}" y="${statY + 96}" text-anchor="middle" font-family="${DISPLAY}" font-size="33" fill="${GOLD_BRIGHT}" letter-spacing="1">${esc(new Intl.NumberFormat("en-US").format(stat.value))}</text>
-    <text x="${n(cx)}" y="${statY + 122}" text-anchor="middle" font-family="${DISPLAY}" font-size="10.5" fill="${MUTED}" letter-spacing="2.4">${esc(stat.label.toUpperCase())}</text>`;
+    <text x="${n(cx)}" y="${statY + 122}" text-anchor="middle" font-family="${DISPLAY}" font-size="11" fill="${MUTED}" letter-spacing="2.4">${esc(stat.label.toUpperCase())}</text>`;
     })
     .join("");
 
@@ -153,14 +154,14 @@ export function renderCard(data, cfg) {
       const previous = new Date(`${data.weeks[index - 1].start}T00:00:00Z`);
       if (date.getUTCMonth() === previous.getUTCMonth()) return "";
       const x = gridX + index * (cell + gap);
-      return `<text x="${n(x)}" y="${heat.y + 66}" font-family="${SERIF}" font-size="12" fill="${MUTED}" letter-spacing="0.4">${MONTHS[date.getUTCMonth()]}</text>`;
+      return `<text x="${n(x)}" y="${heat.y + 66}" font-family="${SERIF}" font-size="12.5" fill="${MUTED}" letter-spacing="0.4">${MONTHS[date.getUTCMonth()]}</text>`;
     })
     .join("");
 
   const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
     .map((name, index) =>
       index % 2 === 1
-        ? `<text x="${heat.x + 38}" y="${gridY + index * (cell + gap) + 8}" text-anchor="end" font-family="${SERIF}" font-size="11" fill="#6f7568">${name}</text>`
+        ? `<text x="${heat.x + 38}" y="${gridY + index * (cell + gap) + 8}" text-anchor="end" font-family="${SERIF}" font-size="11.5" fill="#6f7568">${name}</text>`
         : "",
     )
     .join("");
@@ -231,10 +232,10 @@ export function renderCard(data, cfg) {
       const parts = indexes
         .map((index, position) => {
           const item = legendItems[index];
-          return `<tspan dx="${position === 0 ? 0 : legendGap}" font-size="8" dy="-1.6" fill="${item.color}">◆</tspan><tspan dx="8" font-size="13" dy="1.6" fill="${INK}">${esc(item.name)}</tspan><tspan dx="7" fill="${INK_SOFT}">${esc(item.pct)}</tspan>`;
+          return `<tspan dx="${position === 0 ? 0 : legendGap}" font-size="8" dy="-1.6" fill="${item.color}">◆</tspan><tspan dx="8" font-size="14" dy="1.6" fill="${INK}">${esc(item.name)}</tspan><tspan dx="7" font-size="13" fill="${INK_SOFT}">${esc(item.pct)}</tspan>`;
         })
         .join("");
-      return `<text x="${n((legendLeft + legendRight) / 2)}" y="${y}" text-anchor="middle" font-family="${SERIF}" font-size="13">${parts}</text>`;
+      return `<text x="${n((legendLeft + legendRight) / 2)}" y="${y}" text-anchor="middle" font-family="${SERIF}" font-size="14">${parts}</text>`;
     };
     const block = (item) => 13 + item.nameW + 7 + item.pctW;
     const total =
@@ -283,6 +284,7 @@ export function renderCard(data, cfg) {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_W}" height="${CARD_H}" viewBox="0 0 ${CARD_W} ${CARD_H}" role="img" aria-label="Profile card of ${esc(data.login)}">
   <style>
+    ${fontFaceCss()}
     .breathe { animation: breathe 7s ease-in-out infinite; }
     .ember { animation: rise var(--d) linear infinite; animation-delay: var(--delay); }
     .fog { animation: drift var(--d) ease-in-out infinite; animation-delay: var(--delay); }
@@ -359,7 +361,7 @@ export function renderCard(data, cfg) {
     <text x="${mainCx}" y="228" text-anchor="middle" font-family="${DISPLAY}" font-size="${nameSize}" fill="${GOLD}" opacity="0.22" filter="url(#soft-glow)" letter-spacing="2">${esc(data.login)}</text>
     <text x="${mainCx}" y="228" text-anchor="middle" font-family="${DISPLAY}" font-size="${nameSize}" fill="url(#name-fill)" letter-spacing="2">${esc(data.login)}</text>
     ${ornament(mainCx, 250, 0.72, 0.5)}
-    <text x="${mainCx}" y="306" text-anchor="middle" font-family="${DISPLAY}" font-size="11.5" fill="${MUTED}" letter-spacing="5">${esc(tagline)}</text>
+    <text x="${mainCx}" y="306" text-anchor="middle" font-family="${DISPLAY}" font-size="12.5" fill="${MUTED}" letter-spacing="5">${esc(tagline)}</text>
 
     <!-- braises -->
     ${embers}
@@ -374,7 +376,7 @@ export function renderCard(data, cfg) {
       <path d="M332 1104 l4 4 l-4 4 l-4 -4 z"/>
     </g>
 
-    <text x="${colCx}" y="424" text-anchor="middle" font-family="${SERIF}" font-size="15.5" font-style="italic" fill="${INK_SOFT}">${esc(intro)}</text>
+    <text x="${colCx}" y="424" text-anchor="middle" font-family="${SERIF}" font-size="17" font-style="italic" fill="${INK_SOFT}">${esc(intro)}</text>
 
     ${ornament(colCx, 456, 0.44, 0.4)}
 
@@ -417,8 +419,8 @@ export function renderCard(data, cfg) {
     <!-- panneau contributions -->
     ${frame(heat)}
     <path d="M${heat.x + 30} 658 h2 v-12 h3 v12 h2 v-7 h2 v7" fill="none" stroke="${GOLD}" stroke-opacity="0.8" stroke-width="1.2" stroke-linejoin="round"/>
-    <text x="${heat.x + 50}" y="656" font-family="${DISPLAY}" font-size="11" fill="${GOLD_BRIGHT}" letter-spacing="2.6">CONTRIBUTIONS</text>
-    <text x="${heat.x + heat.w - 30}" y="656" text-anchor="end" font-family="${SERIF}" font-size="12" fill="${MUTED}">${new Intl.NumberFormat("en-US").format(data.commits)} contributions · last 12 months</text>
+    <text x="${heat.x + 50}" y="656" font-family="${DISPLAY}" font-size="11.5" fill="${GOLD_BRIGHT}" letter-spacing="2.6">CONTRIBUTIONS</text>
+    <text x="${heat.x + heat.w - 30}" y="656" text-anchor="end" font-family="${SERIF}" font-size="12.5" fill="${MUTED}">${new Intl.NumberFormat("en-US").format(data.commits)} contributions · last 12 months</text>
     <path d="M${heat.x + 30} 670 H${heat.x + heat.w - 30}" stroke="${GOLD}" stroke-opacity="0.14"/>
     ${monthCells}
     ${weekdays}
@@ -427,8 +429,8 @@ export function renderCard(data, cfg) {
 
     <!-- panneau langages -->
     ${frame(langPanel)}
-    <text x="${langPanel.x + 30}" y="${langPanel.y + 34}" font-family="${DISPLAY}" font-size="11" fill="${GOLD_BRIGHT}" letter-spacing="2.6">${esc(labels.langs.toUpperCase())}</text>
-    <text x="${langPanel.x + langPanel.w - 30}" y="${langPanel.y + 34}" text-anchor="end" font-family="${SERIF}" font-size="12" fill="${MUTED}">${data.languages.count} languages</text>
+    <text x="${langPanel.x + 30}" y="${langPanel.y + 34}" font-family="${DISPLAY}" font-size="11.5" fill="${GOLD_BRIGHT}" letter-spacing="2.6">${esc(labels.langs.toUpperCase())}</text>
+    <text x="${langPanel.x + langPanel.w - 30}" y="${langPanel.y + 34}" text-anchor="end" font-family="${SERIF}" font-size="12.5" fill="${MUTED}">${data.languages.count} languages</text>
     <path d="M${langPanel.x + 30} ${langPanel.y + 46} H${langPanel.x + langPanel.w - 30}" stroke="${GOLD}" stroke-opacity="0.14"/>
     ${langBar}
     ${legend}
