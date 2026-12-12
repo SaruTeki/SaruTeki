@@ -1,36 +1,62 @@
 /**
- * Dessin de la carte : cadres gravés et composition complète en SVG.
+ * Dessin de la carte, dans la langue du site : pierre noire, filets d'or,
+ * Cinzel pour les titres, Cormorant pour le texte, ornements du site.
  */
 
 import {
-  CARD_W, CARD_H, SERIF, MONO, INK, INK_SOFT, MUTED, CYAN, GOLD, LINE, PANEL, LANGS,
+  CARD_W, CARD_H, DISPLAY, SERIF, MONO,
+  INK, INK_SOFT, MUTED, GOLD, GOLD_BRIGHT, PANEL, LANGS,
   esc, n, dayKey, shortDate, MONTHS,
 } from "./lib.mjs";
 import { renderEnvironment } from "./environment.mjs";
 
-const chamferPath = (x, y, w, h, c) =>
-  `M${n(x + c)} ${n(y)} H${n(x + w - c)} L${n(x + w)} ${n(y + c)} V${n(y + h - c)} L${n(x + w - c)} ${n(y + h)} H${n(x + c)} L${n(x)} ${n(y + h - c)} V${n(y + c)} Z`;
+/* Sceau du site : mêmes tracés que le symbole « saru-sigil » de index.html. */
+const SIGIL_MAIN = `<path d="M150 22 246 110 232 288 150 338 68 288 54 110Z" opacity=".5"/>
+      <path d="M150 46 224 118 214 276 150 314 86 276 76 118Z" opacity=".22"/>
+      <path d="M150 46V314" opacity=".3"/>
+      <path d="M150 76A34 34 0 1 0 178 133 27 27 0 1 1 150 76Z" opacity=".92"/>
+      <path d="M132 226c-22-14-40-34-48-60-6-20-16-30-34-36 20-8 38 4 48 24 10 20 18 38 44 50" opacity=".7"/>
+      <path d="M168 226c22-14 40-34 48-60 6-20 16-30 34-36-20-8-38 4-48 24-10 20-18 38-44 50" opacity=".7"/>
+      <path d="M84 166c-10-10-14-22-12-34M216 166c10-10 14-22 12-34" opacity=".45"/>
+      <path d="M150 196v16" opacity=".55"/>
+      <path d="M150 212l21 24-21 30-21-30Z" opacity=".95"/>
+      <path d="M150 222l12 14-12 16-12-16Z" opacity=".45"/>
+      <circle cx="150" cy="236" r="2.4" fill="currentColor" stroke="none"/>
+      <path d="M112 292h76M120 300h60M138 314h24" opacity=".4"/>
+      <path d="M150 324v8" opacity=".4"/>
+      <circle cx="150" cy="338" r="2" fill="currentColor" stroke="none" opacity=".7"/>`;
+const SIGIL_DOTS = `<path d="M72 196l3 6-3 6-3-6Z"/><path d="M228 196l3 6-3 6-3-6Z"/><path d="M150 150l2.5 5-2.5 5-2.5-5Z"/>`;
 
-/** Cadre gravé : coins coupés, filet intérieur, liseré et clous d'angle. */
-function frame(box, { cut = 26, rule = 22 } = {}) {
+/** Sceau centré sur (cx, cy), à la hauteur demandée. */
+function sigil(cx, cy, height, color = GOLD_BRIGHT) {
+  const s = height / 360;
+  return `<g transform="translate(${n(cx - 150 * s)},${n(cy - 180 * s)}) scale(${s})" fill="none" stroke="${color}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${SIGIL_MAIN}</g>
+    <g transform="translate(${n(cx - 150 * s)},${n(cy - 180 * s)}) scale(${s})" fill="${color}" opacity=".55">${SIGIL_DOTS}</g>`;
+}
+
+/* Ornement du site (index.html, « ornament-top ») : bras, feuille et diamant. */
+const ORN_ARM = `<path d="M180 22C164 22 156 14 140 14c-12 0-16 9-8 12 6 2.4 8-5 1-6-6-.8-10 3-14 6"/><path d="M140 14c6-6 14-8 22-5"/><path d="M112 22c-6 6-16 6-22 1"/>`;
+const ORN_MID = `<path d="M180 18v-6"/><path d="M180 4l4.6 5.6-4.6 5.6-4.6-5.6Z"/>`;
+
+function ornament(cx, y, scale = 0.7, opacity = 0.55, color = GOLD) {
+  return `<g transform="translate(${n(cx - 180 * scale)},${n(y)}) scale(${n(scale)})" fill="none" stroke="${color}" stroke-opacity="${opacity}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      ${ORN_ARM}${ORN_MID}
+      <g transform="translate(360 0) scale(-1 1)">${ORN_ARM}</g>
+      <circle cx="180" cy="25" r="1.4" fill="${color}" stroke="none"/>
+      <circle cx="152" cy="6.5" r="1.1" fill="${color}" stroke="none" opacity=".7"/>
+      <circle cx="208" cy="6.5" r="1.1" fill="${color}" stroke="none" opacity=".7"/>
+    </g>`;
+}
+
+/** Cadre des panneaux : filet d'or, second filet pâle, coins gravés. */
+function frame(box, { cut = 14 } = {}) {
   const { x, y, w, h } = box;
-  const studs = [
-    [x + cut, y],
-    [x + w - cut, y],
-    [x + cut, y + h],
-    [x + w - cut, y + h],
-  ]
-    .map(
-      ([cx, cy]) =>
-        `<path d="M${n(cx)} ${n(cy - 3.2)} l3.2 3.2 l-3.2 3.2 l-3.2 -3.2 z" fill="${CYAN}" fill-opacity="0.5"/>`,
-    )
-    .join("");
+  const corner = (cx, cy, dx, dy) =>
+    `<path d="M${n(cx)} ${n(cy + dy * cut)} V${n(cy + dy * 3)} Q${n(cx)} ${n(cy)} ${n(cx + dx * 3)} ${n(cy)} H${n(cx + dx * cut)}" fill="none" stroke="${GOLD}" stroke-opacity="0.5"/>`;
   return `
-    <path d="${chamferPath(x, y, w, h, cut)}" fill="url(#panel)" stroke="#31547a" stroke-opacity="0.85"/>
-    <path d="${chamferPath(x + 8, y + 8, w - 16, h - 16, cut - 6)}" fill="none" stroke="#2a4a6c" stroke-opacity="0.55"/>
-    <path d="M${x + 30} ${y + rule} H${x + w - 30}" stroke="#3d6a92" stroke-opacity="0.45"/>
-    <path d="M${x + w / 2} ${n(y + rule - 3.8)} l3.8 3.8 l-3.8 3.8 l-3.8 -3.8 z" fill="${CYAN}" fill-opacity="0.45"/>
-    ${studs}`;
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="url(#panel)" stroke="${GOLD}" stroke-opacity="0.26"/>
+    <rect x="${x + 6}" y="${y + 6}" width="${w - 12}" height="${h - 12}" rx="2" fill="none" stroke="${INK}" stroke-opacity="0.05"/>
+    ${corner(x, y, 1, 1)}${corner(x + w, y, -1, 1)}${corner(x, y + h, 1, -1)}${corner(x + w, y + h, -1, -1)}`;
 }
 
 export function renderCard(data, cfg) {
@@ -41,53 +67,15 @@ export function renderCard(data, cfg) {
   const site = (data.site || "").replace(/^https?:\/\//, "").replace(/\/$/, "");
   const today = new Date(`${dayKey(new Date())}T00:00:00Z`);
 
-  /* --- en-tête : emblème + nom --- */
+  /* --- en-tête : sceau + nom --- */
   const emblemCx = 172;
   const emblemCy = 194;
-  const tickRing = Array.from({ length: 60 }, (_, index) => {
-    const angle = (index / 60) * Math.PI * 2;
-    const inner = index % 5 === 0 ? 106 : 111;
-    const x1 = emblemCx + Math.cos(angle) * inner;
-    const y1 = emblemCy + Math.sin(angle) * inner;
-    const x2 = emblemCx + Math.cos(angle) * 118;
-    const y2 = emblemCy + Math.sin(angle) * 118;
-    return `<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}" stroke="${CYAN}" stroke-opacity="${index % 5 === 0 ? 0.4 : 0.18}" stroke-width="1"/>`;
+  const studRing = Array.from({ length: 8 }, (_, index) => {
+    const angle = (index / 8) * Math.PI * 2 - Math.PI / 2;
+    const x = emblemCx + Math.cos(angle) * 128;
+    const y = emblemCy + Math.sin(angle) * 128;
+    return `<path d="M${n(x)} ${n(y - 3.6)} l3.6 3.6 l-3.6 3.6 l-3.6 -3.6 z" fill="${GOLD}" fill-opacity="${index % 2 ? 0.4 : 0.8}"/>`;
   }).join("");
-  const emblemStuds = [
-    [emblemCx, emblemCy - 118],
-    [emblemCx + 118, emblemCy],
-    [emblemCx, emblemCy + 118],
-    [emblemCx - 118, emblemCy],
-  ]
-    .map(
-      ([cx, cy]) =>
-        `<path d="M${n(cx)} ${n(cy - 5)} l5 5 l-5 5 l-5 -5 z" fill="${CYAN}" fill-opacity="0.85"/>`,
-    )
-    .join("");
-  const maskPath = `M0 96
-    C-26 94 -42 82 -48 64
-    C-53 46 -55 26 -54 8
-    C-54 -2 -51 -12 -45 -20
-    C-56 -34 -68 -62 -60 -82
-    L-57 -90
-    C-48 -72 -42 -56 -40 -44
-    C-30 -50 -16 -54 0 -54
-    C16 -54 30 -50 40 -44
-    C42 -56 48 -72 57 -90
-    L60 -82
-    C68 -62 56 -34 45 -20
-    C51 -12 54 -2 54 8
-    C55 26 53 46 48 64
-    C42 82 26 94 0 96 Z`;
-  const maskTransform = `translate(${emblemCx},${emblemCy})`;
-  const eyes = [-23, 23]
-    .map(
-      (x) =>
-        `<ellipse cx="${x}" cy="36" rx="12.5" ry="16" transform="rotate(${x < 0 ? -7 : 7} ${x} 36)" fill="#03080f" stroke="#a8dcff" stroke-opacity="0.65" stroke-width="1.2"/>
-         <ellipse cx="${x}" cy="40" rx="6" ry="8" fill="#7fd7ff" opacity="0.18"/>`,
-    )
-    .join("");
-
 
   /* --- statistiques --- */
   const statY = 452;
@@ -102,7 +90,7 @@ export function renderCard(data, cfg) {
     .map((stat, index) => {
       const cx = statCols[index];
       return `
-    <g transform="translate(${n(cx)},${statY + 52})" fill="none" stroke="${CYAN}" stroke-opacity="0.65" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${
+    <g transform="translate(${n(cx)},${statY + 48})" fill="none" stroke="${GOLD}" stroke-opacity="0.75" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">${
       stat.icon === "calendar"
         ? `<rect x="-8" y="-7" width="16" height="15" rx="2"/><path d="M-8 -2h16M-4 -10v5M4 -10v5"/>`
         : stat.icon === "book"
@@ -111,16 +99,13 @@ export function renderCard(data, cfg) {
             ? `<path d="M-3 -7l-7 7l7 7M3 -7l7 7l-7 7"/>`
             : `<path d="M-8 8v-9M0 8v-15M8 8v-6"/><path d="M-10 8h20"/>`
     }</g>
-    <text x="${n(cx)}" y="${statY + 96}" text-anchor="middle" font-family="${SERIF}" font-size="36" font-weight="600" fill="${INK}" letter-spacing="0.5">${esc(new Intl.NumberFormat("fr-FR").format(stat.value))}</text>
-    <text x="${n(cx)}" y="${statY + 122}" text-anchor="middle" font-family="${SERIF}" font-size="12" fill="${MUTED}" letter-spacing="1.2">${esc(stat.label.toUpperCase())}</text>`;
+    <text x="${n(cx)}" y="${statY + 96}" text-anchor="middle" font-family="${DISPLAY}" font-size="33" fill="${GOLD_BRIGHT}" letter-spacing="1">${esc(new Intl.NumberFormat("en-US").format(stat.value))}</text>
+    <text x="${n(cx)}" y="${statY + 122}" text-anchor="middle" font-family="${DISPLAY}" font-size="10.5" fill="${MUTED}" letter-spacing="2.4">${esc(stat.label.toUpperCase())}</text>`;
     })
     .join("");
 
   const statRules = [552, 752, 952]
-    .map(
-      (x) =>
-        `<line x1="${x}" y1="${statY + 28}" x2="${x}" y2="${statY + 120}" stroke="${LINE}" stroke-opacity="0.7"/>`,
-    )
+    .map((x) => `<line x1="${x}" y1="${statY + 34}" x2="${x}" y2="${statY + 114}" stroke="${GOLD}" stroke-opacity="0.16"/>`)
     .join("");
 
   /* --- carte des contributions --- */
@@ -138,7 +123,7 @@ export function renderCard(data, cfg) {
     if (ratio <= 0.7) return 3;
     return 4;
   };
-  const heatColors = ["#101f36", "#183a5c", "#245f8d", "#3f9ccb", "#7fd7ff"];
+  const heatColors = ["#161712", "#3e3423", "#6b5535", "#9d7f4d", GOLD_BRIGHT];
 
   const cells = data.weeks
     .map((week, weekIndex) =>
@@ -149,9 +134,9 @@ export function renderCard(data, cfg) {
           const y = gridY + dayIndex * (cell + gap);
           const glow =
             level === 4
-              ? `<rect x="${n(x - 1.5)}" y="${n(y - 1.5)}" width="${cell + 3}" height="${cell + 3}" rx="3" fill="${CYAN}" opacity="0.18"/>`
+              ? `<rect x="${n(x - 2)}" y="${n(y - 2)}" width="${cell + 4}" height="${cell + 4}" rx="3" fill="${GOLD_BRIGHT}" opacity="0.12"/>`
               : "";
-          return `${glow}<rect x="${n(x)}" y="${n(y)}" width="${cell}" height="${cell}" rx="2.5" fill="${heatColors[level]}"/>`;
+          return `${glow}<rect x="${n(x)}" y="${n(y)}" width="${cell}" height="${cell}" rx="1.5" fill="${heatColors[level]}"/>`;
         })
         .join(""),
     )
@@ -164,28 +149,28 @@ export function renderCard(data, cfg) {
       const previous = new Date(`${data.weeks[index - 1].start}T00:00:00Z`);
       if (date.getUTCMonth() === previous.getUTCMonth()) return "";
       const x = gridX + index * (cell + gap);
-      return `<text x="${n(x)}" y="${heat.y + 68}" font-family="${SERIF}" font-size="12" fill="${MUTED}" letter-spacing="0.4">${MONTHS[date.getUTCMonth()]}</text>`;
+      return `<text x="${n(x)}" y="${heat.y + 66}" font-family="${SERIF}" font-size="12" fill="${MUTED}" letter-spacing="0.4">${MONTHS[date.getUTCMonth()]}</text>`;
     })
     .join("");
 
   const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
     .map((name, index) =>
       index % 2 === 1
-        ? `<text x="${heat.x + 38}" y="${gridY + index * (cell + gap) + 8}" text-anchor="end" font-family="${SERIF}" font-size="11" fill="#6d8bab">${name}</text>`
+        ? `<text x="${heat.x + 38}" y="${gridY + index * (cell + gap) + 8}" text-anchor="end" font-family="${SERIF}" font-size="11" fill="#6f7568">${name}</text>`
         : "",
     )
     .join("");
 
   const heatLegend = `
-    <g transform="translate(${heat.x + 48},${heat.y + heat.h - 22})">
-      <text x="0" y="8" font-family="${SERIF}" font-size="11" fill="#6d8bab">Less</text>
+    <g transform="translate(${heat.x + 48},${heat.y + heat.h - 24})">
+      <text x="0" y="8" font-family="${DISPLAY}" font-size="9.5" fill="${MUTED}" letter-spacing="1.6">LESS</text>
       ${heatColors
         .map(
           (color, index) =>
-            `<rect x="${34 + index * 16}" y="0" width="10" height="10" rx="2.5" fill="${color}"/>`,
+            `<rect x="${34 + index * 16}" y="0" width="10" height="10" rx="1.5" fill="${color}" stroke="${GOLD}" stroke-opacity="0.22" stroke-width="0.8"/>`,
         )
         .join("")}
-      <text x="${34 + 5 * 16 + 6}" y="8" font-family="${SERIF}" font-size="11" fill="#6d8bab">More</text>
+      <text x="${34 + 5 * 16 + 6}" y="8" font-family="${DISPLAY}" font-size="9.5" fill="${MUTED}" letter-spacing="1.6">MORE</text>
     </g>`;
 
   /* --- langages --- */
@@ -193,14 +178,14 @@ export function renderCard(data, cfg) {
   const segments = [...data.languages.head, { name: labels.other, pct: data.languages.rest }]
     .filter((item) => item.pct > 0)
     .map((item, index) => ({ ...item, color: LANGS[index % LANGS.length] }));
-  const barGap = 4;
+  const barGap = 5;
   const barWidth = langPanel.w - 56;
   const usable = barWidth - barGap * (segments.length - 1);
   let cursor = langPanel.x + 28;
   const langBar = segments
     .map((segment) => {
       const width = Math.max(10, (segment.pct / 100) * usable);
-      const rect = `<rect x="${n(cursor)}" y="${langPanel.y + 54}" width="${n(width)}" height="12" rx="6" fill="${segment.color}"/>`;
+      const rect = `<rect x="${n(cursor)}" y="${langPanel.y + 54}" width="${n(width)}" height="10" rx="5" fill="${segment.color}"/>`;
       cursor += width + barGap;
       return rect;
     })
@@ -215,219 +200,175 @@ export function renderCard(data, cfg) {
     let x = startX;
     return items
       .map((item) => {
-        const group = `<circle cx="${n(x + 3)}" cy="${y - 3}" r="3" fill="${item.color}"/>
-      <text x="${n(x + 12)}" y="${y}" font-family="${SERIF}" font-size="12.5" fill="${INK_SOFT}">${esc(item.name)}</text>
-      <text x="${n(x + 15 + item.name.length * 6.5)}" y="${y}" font-family="${MONO}" font-size="10.5" fill="${MUTED}">${esc(item.pct)}</text>`;
-        x += 14 + item.name.length * 6.5 + 50;
+        const group = `<path d="M${n(x + 3.4)} ${n(y - 7)} l3.4 3.4 l-3.4 3.4 l-3.4 -3.4 z" fill="${item.color}"/>
+      <text x="${n(x + 13)}" y="${y}" font-family="${SERIF}" font-size="13" fill="${INK}">${esc(item.name)}</text>
+      <text x="${n(x + 16 + item.name.length * 6.6)}" y="${y}" font-family="${MONO}" font-size="10.5" fill="${MUTED}">${esc(item.pct)}</text>`;
+        x += 15 + item.name.length * 6.6 + 58;
         return group;
       })
       .join("");
   };
   const legend = segments.length
-    ? `${legendRow(legendItems.slice(0, 3), langPanel.y + 102, langPanel.x + 28)}
+    ? `${legendRow(legendItems.slice(0, 3), langPanel.y + 100, langPanel.x + 28)}
     ${legendRow(legendItems.slice(3), langPanel.y + 130, langPanel.x + 28)}`
-    : `<text x="${langPanel.x + 28}" y="${langPanel.y + 104}" font-family="${SERIF}" font-size="11.5" fill="${MUTED}">Aucune donnée de langage pour l'instant.</text>`;
+    : `<text x="${langPanel.x + 28}" y="${langPanel.y + 104}" font-family="${SERIF}" font-size="12" fill="${MUTED}">No language data yet.</text>`;
 
-  const nameSize = data.login.length > 10 ? 72 : data.login.length > 8 ? 84 : 98;
+  const nameSize = data.login.length > 10 ? 60 : data.login.length > 8 ? 72 : 84;
 
   /* --- technique --- */
   const techNames = data.languages.head.map((item) => item.name).slice(0, 5);
+  const chipW = 42;
+  const chipGap = 10;
+  const chipStart = 184 - ((techNames.length * chipW + (techNames.length - 1) * chipGap) / 2);
   const techChips = techNames
     .map((name, index) => {
-      const x = 68 + index * 52;
+      const x = chipStart + index * (chipW + chipGap);
       const mono = ({ TypeScript: "TS", JavaScript: "JS", Python: "PY", HTML: "HT", CSS: "CS", "C#": "C#", "C++": "C++", PowerShell: "PS", Shell: "SH", Java: "JV", Go: "GO", Rust: "RS", PHP: "PHP", Vue: "VU", "Jupyter Notebook": "JN" })[name] || name.slice(0, 2).toUpperCase();
-      return `<rect x="${x}" y="580" width="42" height="42" rx="11" fill="${PANEL}" stroke="${LINE}"/>
-      <text x="${x + 21}" y="606" text-anchor="middle" font-family="${MONO}" font-size="12" fill="${INK_SOFT}">${esc(mono)}</text>`;
+      return `<rect x="${n(x)}" y="520" width="${chipW}" height="${chipW}" rx="2" fill="${PANEL}" stroke="${GOLD}" stroke-opacity="0.34"/>
+      <text x="${n(x + chipW / 2)}" y="546" text-anchor="middle" font-family="${MONO}" font-size="11.5" fill="${INK_SOFT}">${esc(mono)}</text>`;
     })
     .join("");
 
-  /* --- poussière --- */
+  /* --- braises --- */
   const rnd = (seed) => {
     const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
     return value - Math.floor(value);
   };
-  const dust = Array.from({ length: 36 }, (_, index) => {
+  const embers = Array.from({ length: 26 }, (_, index) => {
     const x = n(30 + rnd(index + 1) * (CARD_W - 60));
-    const y = n(90 + rnd(index + 7) * (CARD_H - 220));
-    const radius = n(0.7 + rnd(index + 13) * 1.7);
-    const opacity = n(0.16 + rnd(index + 19) * 0.34);
-    const rise = n(30 + rnd(index + 23) * 54);
-    const duration = n(9 + rnd(index + 29) * 8);
-    const delay = n(rnd(index + 31) * 9);
-    return `<circle cx="${x}" cy="${y}" r="${radius}" fill="#d8ecff" opacity="${opacity}" class="dust" style="--o:${opacity};--r:${rise}px;--d:${n(duration * 1.15)}s;--delay:-${delay}s"/>`;
+    const y = n(120 + rnd(index + 7) * (CARD_H - 260));
+    const radius = n(0.7 + rnd(index + 13) * 1.4);
+    const opacity = n(0.1 + rnd(index + 19) * 0.3);
+    const rise = n(40 + rnd(index + 23) * 80);
+    const duration = n(13 + rnd(index + 29) * 10);
+    const delay = n(rnd(index + 31) * 10);
+    return `<circle cx="${x}" cy="${y}" r="${radius}" fill="${GOLD_BRIGHT}" opacity="${opacity}" class="ember" style="--o:${opacity};--r:${rise}px;--d:${duration}s;--delay:-${delay}s"/>`;
   }).join("");
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_W}" height="${CARD_H}" viewBox="0 0 ${CARD_W} ${CARD_H}" role="img" aria-label="Profil de ${esc(data.login)}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_W}" height="${CARD_H}" viewBox="0 0 ${CARD_W} ${CARD_H}" role="img" aria-label="Profile card of ${esc(data.login)}">
   <style>
-    .sweep { transform: translateX(-360px); animation: sweep 7.5s ease-in-out infinite; }
-    .breathe { animation: breathe 5.5s ease-in-out infinite; }
-    .flicker { animation: flicker 4.2s ease-in-out infinite; }
-    .dust { animation: rise var(--d) linear infinite; animation-delay: var(--delay); }
+    .breathe { animation: breathe 7s ease-in-out infinite; }
+    .ember { animation: rise var(--d) linear infinite; animation-delay: var(--delay); }
     .fog { animation: drift var(--d) ease-in-out infinite; animation-delay: var(--delay); }
-    @keyframes sweep { 0% { transform: translateX(-360px); } 42% { transform: translateX(1020px); } 100% { transform: translateX(1020px); } }
-    @keyframes breathe { 0%, 100% { opacity: 0.42; } 50% { opacity: 0.72; } }
-    @keyframes flicker { 0%, 100% { opacity: 0.78; } 30% { opacity: 1; } 55% { opacity: 0.84; } 80% { opacity: 1; } }
+    .rain { animation: fall var(--d) linear infinite; animation-delay: var(--delay); }
+    @keyframes breathe { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.62; } }
     @keyframes rise { 0% { transform: translateY(0); opacity: var(--o); } 78% { opacity: var(--o); } 96%, 100% { transform: translateY(calc(var(--r) * -1)); opacity: 0; } }
     @keyframes drift { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(var(--dx)); } }
-    @media (prefers-reduced-motion: reduce) { .sweep, .breathe, .flicker, .dust, .fog { animation: none; } }
+    @keyframes fall { 0% { transform: translateY(calc(var(--fall) * -1)); } 100% { transform: translateY(var(--fall)); } }
+    @media (prefers-reduced-motion: reduce) { .breathe, .ember, .fog, .rain { animation: none; } }
   </style>
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0.2" y2="1">
-      <stop offset="0" stop-color="#0a1426"/>
-      <stop offset="0.42" stop-color="#081326"/>
-      <stop offset="1" stop-color="#050b16"/>
+    <linearGradient id="bg" x1="0.1" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#070a07"/>
+      <stop offset="0.45" stop-color="#040807"/>
+      <stop offset="1" stop-color="#020403"/>
     </linearGradient>
-    <linearGradient id="edge" x1="0" y1="0" x2="0.5" y2="1">
-      <stop offset="0" stop-color="#6f9cc8" stop-opacity="0.75"/>
-      <stop offset="0.5" stop-color="#24405f"/>
-      <stop offset="1" stop-color="#122036"/>
+    <linearGradient id="edge" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="${GOLD}" stop-opacity="0.7"/>
+      <stop offset="0.5" stop-color="${GOLD}" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="${GOLD}" stop-opacity="0.5"/>
     </linearGradient>
-    <linearGradient id="name-fill" x1="0" y1="0" x2="0.4" y2="1">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="0.6" stop-color="#e2eefc"/>
-      <stop offset="1" stop-color="#b7d2ee"/>
+    <linearGradient id="name-fill" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#f6efdd"/>
+      <stop offset="0.55" stop-color="#eee7d7"/>
+      <stop offset="1" stop-color="${GOLD}"/>
     </linearGradient>
-    <linearGradient id="panel" x1="0" y1="0" x2="0.3" y2="1">
-      <stop offset="0" stop-color="#0b1a2f" stop-opacity="0.94"/>
-      <stop offset="1" stop-color="#071121" stop-opacity="0.94"/>
+    <linearGradient id="panel" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#0b100c" stop-opacity="0.86"/>
+      <stop offset="1" stop-color="#050806" stop-opacity="0.9"/>
     </linearGradient>
-    <radialGradient id="moon" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#eef6ff" stop-opacity="0.85"/>
-      <stop offset="0.35" stop-color="#cfe2f6" stop-opacity="0.55"/>
-      <stop offset="0.7" stop-color="#7fa8cf" stop-opacity="0.12"/>
-      <stop offset="1" stop-color="#7fa8cf" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="mask-glow" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#7fd7ff" stop-opacity="0.16"/>
-      <stop offset="0.6" stop-color="#4f9ed6" stop-opacity="0.07"/>
-      <stop offset="1" stop-color="#2b5a9c" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="vignette" cx="0.5" cy="0.42" r="0.78">
-      <stop offset="0" stop-color="#04080f" stop-opacity="0"/>
-      <stop offset="0.66" stop-color="#04080f" stop-opacity="0"/>
-      <stop offset="1" stop-color="#04080f" stop-opacity="0.55"/>
-    </radialGradient>
     <radialGradient id="lantern" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#f2d49b" stop-opacity="0.26"/>
-      <stop offset="1" stop-color="#f2d49b" stop-opacity="0"/>
+      <stop offset="0" stop-color="${GOLD_BRIGHT}" stop-opacity="0.16"/>
+      <stop offset="0.55" stop-color="${GOLD}" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="${GOLD}" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#6fc6ff" stop-opacity="0.28"/>
-      <stop offset="0.55" stop-color="#3f7fd6" stop-opacity="0.09"/>
-      <stop offset="1" stop-color="#2b5a9c" stop-opacity="0"/>
+      <stop offset="0" stop-color="${GOLD_BRIGHT}" stop-opacity="0.13"/>
+      <stop offset="1" stop-color="${GOLD}" stop-opacity="0"/>
     </radialGradient>
-    <filter id="soft-glow" x="-40%" y="-40%" width="180%" height="180%">
-      <feGaussianBlur stdDeviation="9"/>
+    <radialGradient id="vignette" cx="0.5" cy="0.44" r="0.78">
+      <stop offset="0" stop-color="#020403" stop-opacity="0"/>
+      <stop offset="0.68" stop-color="#020403" stop-opacity="0"/>
+      <stop offset="1" stop-color="#020403" stop-opacity="0.6"/>
+    </radialGradient>
+    <filter id="soft-glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="10"/>
     </filter>
-    <filter id="fog" x="-30%" y="-120%" width="160%" height="340%">
-      <feGaussianBlur stdDeviation="16"/>
+    <filter id="soft-fog" x="-30%" y="-120%" width="160%" height="340%">
+      <feGaussianBlur stdDeviation="18"/>
     </filter>
-    <pattern id="stipple" width="7" height="7" patternUnits="userSpaceOnUse">
-      <circle cx="3.5" cy="3.5" r="0.85" fill="#9fd0ee" opacity="0.3"/>
+    <pattern id="grain" width="5" height="5" patternUnits="userSpaceOnUse">
+      <circle cx="1.2" cy="1.6" r="0.5" fill="${INK}" opacity="0.05"/>
+      <circle cx="3.6" cy="3.9" r="0.42" fill="${INK}" opacity="0.04"/>
     </pattern>
-    <linearGradient id="mask-fill" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#10233a"/>
-      <stop offset="1" stop-color="#050c16"/>
-    </linearGradient>
-    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
-      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.62"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
-    </linearGradient>
-    <mask id="name-mask" maskUnits="userSpaceOnUse" x="0" y="90" width="${CARD_W}" height="180">
-      <text x="700" y="212" text-anchor="middle" font-family="${SERIF}" font-size="${nameSize}" font-weight="500" letter-spacing="2" fill="#ffffff">${esc(data.login)}</text>
-    </mask>
     <clipPath id="card-clip">
-      <rect x="0" y="0" width="${CARD_W}" height="${CARD_H}" rx="6"/>
+      <rect x="0" y="0" width="${CARD_W}" height="${CARD_H}" rx="4"/>
     </clipPath>
   </defs>
 
   <g clip-path="url(#card-clip)">
     <rect x="0" y="0" width="${CARD_W}" height="${CARD_H}" fill="url(#bg)"/>
 
-    <!-- décor : royaume souterrain -->
+    <!-- décor : salle de pierre, pluie, brume -->
     ${renderEnvironment()}
-    <circle cx="700" cy="180" r="330" fill="url(#halo)" opacity="0.4"/>
 
-    <!-- emblème -->
-    <circle cx="${emblemCx}" cy="${emblemCy}" r="152" fill="url(#halo)" opacity="0.6" class="breathe"/>
-    <circle cx="${emblemCx}" cy="${emblemCy}" r="120" fill="#040c18" opacity="0.9"/>
-    <circle cx="${emblemCx}" cy="${emblemCy}" r="96" fill="url(#mask-glow)"/>
-    ${tickRing}
-    <circle cx="${emblemCx}" cy="${emblemCy}" r="118" fill="none" stroke="#79a9d4" stroke-opacity="0.6"/>
-    <circle cx="${emblemCx}" cy="${emblemCy}" r="104" fill="none" stroke="#22405e"/>
-
-    <path d="${maskPath}" transform="${maskTransform}" fill="url(#mask-fill)"/>
-    <path d="${maskPath}" transform="${maskTransform}" fill="url(#stipple)"/>
-    <path d="${maskPath}" transform="${maskTransform}" fill="none" stroke="#7fd7ff" stroke-opacity="0.45" stroke-width="8" filter="url(#soft-glow)"/>
-    <path d="${maskPath}" transform="${maskTransform}" fill="none" stroke="#cfebff" stroke-width="2"/>
-    <g transform="${maskTransform}">${eyes}</g>
-    ${emblemStuds}
+    <!-- sceau -->
+    <circle cx="${emblemCx}" cy="${emblemCy}" r="168" fill="url(#halo)" class="breathe"/>
+    <circle cx="${emblemCx}" cy="${emblemCy}" r="128" fill="none" stroke="${GOLD}" stroke-opacity="0.3"/>
+    <circle cx="${emblemCx}" cy="${emblemCy}" r="112" fill="none" stroke="${GOLD}" stroke-opacity="0.14"/>
+    ${studRing}
+    ${sigil(emblemCx, emblemCy, 196)}
 
     <!-- nom -->
-    <text x="700" y="212" text-anchor="middle" font-family="${SERIF}" font-size="${nameSize}" font-weight="500" fill="${CYAN}" opacity="0.3" filter="url(#soft-glow)" letter-spacing="2">${esc(data.login)}</text>
-    <text x="700" y="212" text-anchor="middle" font-family="${SERIF}" font-size="${nameSize}" font-weight="500" fill="url(#name-fill)" letter-spacing="2">${esc(data.login)}</text>
-    <g mask="url(#name-mask)">
-      <g transform="skewX(-14)"><rect x="0" y="108" width="160" height="156" fill="url(#shine)" class="sweep"/></g>
-    </g>
-    <path d="M470 250 H640" stroke="#5f8fb8" stroke-opacity="0.45"/>
-    <path d="M700 244 l6 6 l-6 6 l-6 -6 z" fill="${CYAN}" fill-opacity="0.7"/>
-    <path d="M760 250 H930" stroke="#5f8fb8" stroke-opacity="0.45"/>
-    <text x="700" y="286" text-anchor="middle" font-family="${SERIF}" font-size="14" fill="${INK_SOFT}" letter-spacing="6">— ${esc(tagline)} —</text>
+    <text x="700" y="214" text-anchor="middle" font-family="${DISPLAY}" font-size="${nameSize}" fill="${GOLD}" opacity="0.22" filter="url(#soft-glow)" letter-spacing="2">${esc(data.login)}</text>
+    <text x="700" y="214" text-anchor="middle" font-family="${DISPLAY}" font-size="${nameSize}" fill="url(#name-fill)" letter-spacing="2">${esc(data.login)}</text>
+    ${ornament(700, 236, 0.72, 0.5)}
+    <text x="700" y="292" text-anchor="middle" font-family="${DISPLAY}" font-size="11.5" fill="${MUTED}" letter-spacing="5">${esc(tagline)}</text>
+    ${ornament(752, 352, 0.9, 0.28)}
 
-    <!-- poussière -->
-    ${dust}
+    <!-- braises -->
+    ${embers}
 
     <!-- colonne de gauche -->
-    <rect x="48" y="404" width="272" height="36" rx="18" fill="${PANEL}" stroke="${LINE}"/>
-    <text x="184" y="427" text-anchor="middle" font-family="${SERIF}" font-size="12.5" fill="${INK_SOFT}" letter-spacing="2.4">${esc(cfg.badgeText || "THE LOST DEVELOPER")}</text>
-
-    <text x="184" y="480" text-anchor="middle" font-family="${SERIF}" font-size="15" font-style="italic" fill="#a8c4e0">${esc(intro)}</text>
-
-    <path d="M92 520 H276" stroke="${LINE}"/>
-    <path d="M184 514 l6 6 l-6 6 l-6 -6 z" fill="${CYAN}" fill-opacity="0.55"/>
-
-    <text x="184" y="562" text-anchor="middle" font-family="${SERIF}" font-size="11.5" fill="${MUTED}" letter-spacing="2.2">TECH STACK</text>
-    ${techChips}
-
-    <path d="M92 660 H276" stroke="${LINE}"/>
-    <text x="184" y="700" text-anchor="middle" font-family="${SERIF}" font-size="11.5" fill="${MUTED}" letter-spacing="2.2">FOCUS</text>
-    ${focus
-      .map(
-        (item, index) =>
-          `<text x="184" y="${732 + index * 24}" text-anchor="middle" font-family="${SERIF}" font-size="12" fill="${INK_SOFT}">${esc(item)}</text>`,
-      )
-      .join("")}
-
-    <path d="M92 818 H276" stroke="${LINE}"/>
-    <text x="184" y="858" text-anchor="middle" font-family="${SERIF}" font-size="11.5" fill="${MUTED}" letter-spacing="2.2">PROFILE</text>
-    ${site ? `<text x="184" y="888" text-anchor="middle" font-family="${MONO}" font-size="11.5" fill="#93aecb">${esc(site)}</text>` : ""}
-    <text x="184" y="912" text-anchor="middle" font-family="${MONO}" font-size="11.5" fill="#6d8bab">${esc(shortDate(today))}</text>
-
-    <circle cx="184" cy="1012" r="74" fill="url(#lantern)" class="flicker"/>
-    <g transform="translate(184,1018)" stroke="${GOLD}" stroke-opacity="0.75" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M-7 -30 h14M-7 -30 v5M7 -30 v5"/>
-      <path d="M-9 -25 h18 l-2 28 h-14 z"/>
-      <path d="M-4 -18 h8 v13 h-8 z" fill="${GOLD}" fill-opacity="0.32" stroke="none"/>
-      <path d="M-8 5 h16"/>
-    </g>
-
-    <!-- montants de la colonne -->
-    <path d="M40 372 V1104" stroke="#24405f" stroke-opacity="0.5"/>
-    <path d="M328 372 V1104" stroke="#24405f" stroke-opacity="0.5"/>
-    <g fill="${CYAN}" fill-opacity="0.35">
+    <path d="M40 372 V1104" stroke="${GOLD}" stroke-opacity="0.16"/>
+    <path d="M328 372 V1104" stroke="${GOLD}" stroke-opacity="0.16"/>
+    <g fill="${GOLD}" fill-opacity="0.5">
       <path d="M40 366 l4 4 l-4 4 l-4 -4 z"/>
       <path d="M328 366 l4 4 l-4 4 l-4 -4 z"/>
       <path d="M40 1104 l4 4 l-4 4 l-4 -4 z"/>
       <path d="M328 1104 l4 4 l-4 4 l-4 -4 z"/>
     </g>
 
-    <!-- colonne gravée -->
-    <path d="M336 468 V1046" stroke="${LINE}" stroke-opacity="0.45"/>
-    <g fill="${CYAN}" fill-opacity="0.4">
-      <path d="M336 520 l4 4 l-4 4 l-4 -4 z"/>
-      <path d="M336 752 l4 4 l-4 4 l-4 -4 z"/>
-      <path d="M336 984 l4 4 l-4 4 l-4 -4 z"/>
+    <text x="184" y="424" text-anchor="middle" font-family="${SERIF}" font-size="15.5" font-style="italic" fill="${INK_SOFT}">${esc(intro)}</text>
+
+    ${ornament(184, 456, 0.44, 0.4)}
+
+    <text x="184" y="502" text-anchor="middle" font-family="${DISPLAY}" font-size="10" fill="${MUTED}" letter-spacing="2.6">TECH STACK</text>
+    ${techChips}
+
+    ${ornament(184, 600, 0.44, 0.4)}
+
+    <text x="184" y="644" text-anchor="middle" font-family="${DISPLAY}" font-size="10" fill="${MUTED}" letter-spacing="2.6">FOCUS</text>
+    ${focus
+      .map(
+        (item, index) =>
+          `<path d="M124 ${680 + index * 26 - 4} l4 4 l-4 4 l-4 -4 z" fill="${GOLD}" fill-opacity="0.6"/>
+          <text x="184" y="${680 + index * 26}" text-anchor="middle" font-family="${SERIF}" font-size="13" fill="${INK_SOFT}">${esc(item)}</text>`,
+      )
+      .join("")}
+
+    ${ornament(184, 772, 0.44, 0.4)}
+
+    <text x="184" y="816" text-anchor="middle" font-family="${DISPLAY}" font-size="10" fill="${MUTED}" letter-spacing="2.6">PROFILE</text>
+    ${site ? `<text x="184" y="848" text-anchor="middle" font-family="${MONO}" font-size="11" fill="${GOLD_BRIGHT}">${esc(site)}</text>` : ""}
+    <text x="184" y="872" text-anchor="middle" font-family="${MONO}" font-size="11" fill="${MUTED}">${esc(shortDate(today))}</text>
+
+    <circle cx="184" cy="972" r="62" fill="none" stroke="${GOLD}" stroke-opacity="0.18"/>
+    <g transform="translate(184,968) scale(2.1)" stroke="${GOLD_BRIGHT}" stroke-opacity="0.8" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-7 -30 h14M-7 -30 v5M7 -30 v5"/>
+      <path d="M-9 -25 h18 l-2 28 h-14 z"/>
+      <path d="M-4 -18 h8 v13 h-8 z" fill="${GOLD_BRIGHT}" fill-opacity="0.26" stroke="none"/>
+      <path d="M-8 5 h16"/>
     </g>
 
     <!-- panneau statistiques -->
@@ -437,39 +378,44 @@ export function renderCard(data, cfg) {
 
     <!-- panneau contributions -->
     ${frame(heat)}
-    <path d="M${heat.x + 28} 652 h6 v-9 h4 v9 h6" fill="none" stroke="${CYAN}" stroke-opacity="0.7" stroke-width="1.3"/>
-    <text x="${heat.x + 50}" y="654" font-family="${SERIF}" font-size="12.5" fill="${INK_SOFT}" letter-spacing="2">CONTRIBUTIONS</text>
-    <text x="${heat.x + heat.w - 28}" y="654" text-anchor="end" font-family="${SERIF}" font-size="11" fill="${MUTED}">${new Intl.NumberFormat("en-US").format(data.commits)} contributions · last 12 months</text>
+    <path d="M${heat.x + 30} 658 h2 v-12 h3 v12 h2 v-7 h2 v7" fill="none" stroke="${GOLD}" stroke-opacity="0.8" stroke-width="1.2" stroke-linejoin="round"/>
+    <text x="${heat.x + 50}" y="656" font-family="${DISPLAY}" font-size="11" fill="${GOLD_BRIGHT}" letter-spacing="2.6">CONTRIBUTIONS</text>
+    <text x="${heat.x + heat.w - 30}" y="656" text-anchor="end" font-family="${SERIF}" font-size="12" fill="${MUTED}">${new Intl.NumberFormat("en-US").format(data.commits)} contributions · last 12 months</text>
+    <path d="M${heat.x + 30} 670 H${heat.x + heat.w - 30}" stroke="${GOLD}" stroke-opacity="0.14"/>
     ${monthCells}
     ${weekdays}
     ${cells}
     ${heatLegend}
 
-    <!-- languages panel -->
+    <!-- panneau langages -->
     ${frame(langPanel)}
-    <text x="${langPanel.x + 28}" y="${langPanel.y + 34}" font-family="${SERIF}" font-size="12.5" fill="${INK_SOFT}" letter-spacing="2">${esc(labels.langs.toUpperCase())}</text>
+    <text x="${langPanel.x + 30}" y="${langPanel.y + 34}" font-family="${DISPLAY}" font-size="11" fill="${GOLD_BRIGHT}" letter-spacing="2.6">${esc(labels.langs.toUpperCase())}</text>
+    <text x="${langPanel.x + langPanel.w - 30}" y="${langPanel.y + 34}" text-anchor="end" font-family="${SERIF}" font-size="12" fill="${MUTED}">${data.languages.count} languages</text>
+    <path d="M${langPanel.x + 30} ${langPanel.y + 46} H${langPanel.x + langPanel.w - 30}" stroke="${GOLD}" stroke-opacity="0.14"/>
     ${langBar}
     ${legend}
-    <text x="${langPanel.x + langPanel.w - 28}" y="${langPanel.y + 34}" text-anchor="end" font-family="${SERIF}" font-size="11" fill="${MUTED}">${data.languages.count} languages</text>
 
     <!-- bas de carte -->
-    <path d="M360 1092 H840" stroke="${LINE}" stroke-opacity="0.8"/>
-    <path d="M600 1084 l8 8 l-8 8 l-8 -8 z" fill="${CYAN}" fill-opacity="0.55"/>
+    ${ornament(600, 1080, 0.86, 0.42)}
+
+    <!-- grain et vignette -->
+    <rect x="0" y="0" width="${CARD_W}" height="${CARD_H}" fill="url(#grain)"/>
+    <rect x="0" y="0" width="${CARD_W}" height="${CARD_H}" fill="url(#vignette)"/>
   </g>
 
-  <rect x="12.5" y="12.5" width="${CARD_W - 25}" height="${CARD_H - 25}" rx="4" fill="none" stroke="url(#edge)"/>
-  <rect x="22.5" y="22.5" width="${CARD_W - 45}" height="${CARD_H - 45}" rx="2" fill="none" stroke="#26425f" stroke-opacity="0.55"/>
-  <g fill="none" stroke="#4d7398" stroke-opacity="0.75">
-    <path d="M22 108 C22 62 62 22 108 22"/>
-    <path d="M${CARD_W - 22} 108 C${CARD_W - 22} 62 ${CARD_W - 62} 22 ${CARD_W - 108} 22"/>
-    <path d="M22 ${CARD_H - 108} C22 ${CARD_H - 62} 62 ${CARD_H - 22} 108 ${CARD_H - 22}"/>
-    <path d="M${CARD_W - 22} ${CARD_H - 108} C${CARD_W - 22} ${CARD_H - 62} ${CARD_W - 62} ${CARD_H - 22} ${CARD_W - 108} ${CARD_H - 22}"/>
+  <rect x="12.5" y="12.5" width="${CARD_W - 25}" height="${CARD_H - 25}" rx="3" fill="none" stroke="url(#edge)"/>
+  <rect x="21.5" y="21.5" width="${CARD_W - 43}" height="${CARD_H - 43}" rx="2" fill="none" stroke="${INK}" stroke-opacity="0.06"/>
+  <g fill="none" stroke="${GOLD}" stroke-opacity="0.55">
+    <path d="M22 104 C22 60 60 22 104 22"/>
+    <path d="M${CARD_W - 22} 104 C${CARD_W - 22} 60 ${CARD_W - 60} 22 ${CARD_W - 104} 22"/>
+    <path d="M22 ${CARD_H - 104} C22 ${CARD_H - 60} 60 ${CARD_H - 22} 104 ${CARD_H - 22}"/>
+    <path d="M${CARD_W - 22} ${CARD_H - 104} C${CARD_W - 22} ${CARD_H - 60} ${CARD_W - 60} ${CARD_H - 22} ${CARD_W - 104} ${CARD_H - 22}"/>
   </g>
-  <g fill="${CYAN}" fill-opacity="0.65">
-    <circle cx="108" cy="22" r="2"/><circle cx="${CARD_W - 108}" cy="22" r="2"/>
-    <circle cx="108" cy="${CARD_H - 22}" r="2"/><circle cx="${CARD_W - 108}" cy="${CARD_H - 22}" r="2"/>
-    <circle cx="22" cy="108" r="2"/><circle cx="22" cy="${CARD_H - 108}" r="2"/>
-    <circle cx="${CARD_W - 22}" cy="108" r="2"/><circle cx="${CARD_W - 22}" cy="${CARD_H - 108}" r="2"/>
+  <g fill="${GOLD}" fill-opacity="0.6">
+    <circle cx="104" cy="22" r="1.8"/><circle cx="${CARD_W - 104}" cy="22" r="1.8"/>
+    <circle cx="104" cy="${CARD_H - 22}" r="1.8"/><circle cx="${CARD_W - 104}" cy="${CARD_H - 22}" r="1.8"/>
+    <circle cx="22" cy="104" r="1.8"/><circle cx="22" cy="${CARD_H - 104}" r="1.8"/>
+    <circle cx="${CARD_W - 22}" cy="104" r="1.8"/><circle cx="${CARD_W - 22}" cy="${CARD_H - 104}" r="1.8"/>
   </g>
 </svg>
 `;

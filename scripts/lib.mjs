@@ -1,25 +1,37 @@
 /**
  * Données et réglages partagés : palette, typographie, calendrier,
  * récupération GitHub (GraphQL puis REST) et jeu de démonstration.
+ *
+ * La palette et les fontes reprennent celles du site
+ * (saruteki.freebuff.site) : pierre noire, or pâle, ivoire.
  */
 
 export const CARD_W = 1200;
 export const CARD_H = 1180;
 
+/* Cinzel pour les titres, Cormorant pour le texte. GitHub ne charge pas de
+   fonte distante : les deux piles finissent sur Palatino ou Georgia. */
+export const DISPLAY =
+  "'Cinzel', 'Trajan Pro', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif";
 export const SERIF =
-  "Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif";
+  "'Cormorant Garamond', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif";
 export const MONO =
   "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace";
 
-/* Palette : royaume de nuit, lumière de glace, un peu d'or de lanterne. */
-export const INK = "#e8f2ff";
-export const INK_SOFT = "#c2d8ef";
-export const MUTED = "#7f9ab8";
-export const CYAN = "#7fd7ff";
-export const GOLD = "#f2d49b";
-export const LINE = "#2b4a6c";
-export const PANEL = "#08152a";
-export const LANGS = ["#e8f2ff", "#8fc6ea", "#5d9fd0", "#3f7db0", "#2c5b85"];
+/* Palette du site : --ink, --ivory, --gold, --line. */
+export const BG = "#040807";
+export const BG_DEEP = "#020403";
+export const INK = "#eee7d7";
+export const INK_SOFT = "#cfc9ba";
+export const MUTED = "#8b9287";
+export const GOLD = "#d2b47c";
+export const GOLD_BRIGHT = "#efddb4";
+export const LINE = "rgba(210,180,124,0.34)";
+export const LINE_SOFT = "rgba(238,231,215,0.10)";
+export const PANEL = "#0a0f0b";
+
+/* Dégradé des langages : de l'or pâle au brun de pierre. */
+export const LANGS = ["#efddb4", "#d2b47c", "#a8895c", "#7a6444", "#544630"];
 
 /* ------------------------------- utilitaires ------------------------------ */
 

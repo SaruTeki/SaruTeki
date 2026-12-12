@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/card.svg" alt="SaruTeki — bannière de profil" width="100%">
+  <img src="assets/card.svg" alt="SaruTeki — profile card" width="100%">
 </p>
 
 <p align="center">

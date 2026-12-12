@@ -2,7 +2,7 @@
  * Petites images du README : boutons, séparateur et page d'aperçu.
  */
 
-import { SERIF, esc } from "./lib.mjs";
+import { SERIF, GOLD, GOLD_BRIGHT, INK, esc } from "./lib.mjs";
 
 const ICONS = {
   site: `<circle cx="0" cy="0" r="7"/><path d="M-7 0h14M0 -7c3 2 3 12 0 14M0 -7c-3 2 -3 12 0 14"/>`,
@@ -41,17 +41,17 @@ export function renderPill(link) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${h}" viewBox="0 0 ${width} ${h}" role="img" aria-label="${esc(label)}">
   <defs>
     <linearGradient id="pill-bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#10243d"/>
-      <stop offset="1" stop-color="#08111f"/>
+      <stop offset="0" stop-color="#0c110d"/>
+      <stop offset="1" stop-color="#050807"/>
     </linearGradient>
     <linearGradient id="pill-edge" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#7fd7ff" stop-opacity="0.55"/>
-      <stop offset="1" stop-color="#2f5175" stop-opacity="0.9"/>
+      <stop offset="0" stop-color="${GOLD}" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="${GOLD}" stop-opacity="0.28"/>
     </linearGradient>
   </defs>
-  <rect x="0.6" y="0.6" width="${width - 1.2}" height="${h - 1.2}" rx="${mid}" fill="url(#pill-bg)" stroke="url(#pill-edge)" stroke-width="1.2"/>
-  <g transform="translate(${PAD + ICON / 2 - 1},${mid}) scale(0.92)" fill="none" stroke="#a9d4f5" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">${icon(slug)}</g>
-  <text x="${PAD + ICON + GAP}" y="${mid + 4.6}" font-family="${SERIF}" font-size="${LABEL_SIZE}" font-weight="500" fill="#eaf4ff" letter-spacing="0.2">${esc(label)}</text>
+  <rect x="0.6" y="0.6" width="${width - 1.2}" height="${h - 1.2}" rx="${mid}" fill="url(#pill-bg)" stroke="url(#pill-edge)" stroke-width="1.1"/>
+  <g transform="translate(${PAD + ICON / 2 - 1},${mid}) scale(0.92)" fill="none" stroke="${GOLD_BRIGHT}" stroke-opacity="0.85" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">${icon(slug)}</g>
+  <text x="${PAD + ICON + GAP}" y="${mid + 4.6}" font-family="${SERIF}" font-size="${LABEL_SIZE}" fill="${INK}" letter-spacing="0.2">${esc(label)}</text>
 </svg>
 `;
 }
@@ -59,11 +59,11 @@ export function renderPill(link) {
 export function renderDivider(width = 260) {
   const middle = width / 2;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="12" viewBox="0 0 ${width} 12">
-  <path d="M18 6 H${middle - 12}" stroke="#3d6a92" stroke-opacity="0.75"/>
-  <path d="M${middle + 12} 6 H${width - 18}" stroke="#3d6a92" stroke-opacity="0.75"/>
-  <path d="M${middle} 1.5 l4.5 4.5 l-4.5 4.5 l-4.5 -4.5 z" fill="#7fd7ff" fill-opacity="0.7"/>
-  <circle cx="18" cy="6" r="1.4" fill="#7fd7ff" fill-opacity="0.55"/>
-  <circle cx="${width - 18}" cy="6" r="1.4" fill="#7fd7ff" fill-opacity="0.55"/>
+  <path d="M18 6 H${middle - 12}" stroke="${GOLD}" stroke-opacity="0.55"/>
+  <path d="M${middle + 12} 6 H${width - 18}" stroke="${GOLD}" stroke-opacity="0.55"/>
+  <path d="M${middle} 1.5 l4.5 4.5 l-4.5 4.5 l-4.5 -4.5 z" fill="${GOLD_BRIGHT}" fill-opacity="0.8"/>
+  <circle cx="18" cy="6" r="1.4" fill="${GOLD}" fill-opacity="0.7"/>
+  <circle cx="${width - 18}" cy="6" r="1.4" fill="${GOLD}" fill-opacity="0.7"/>
 </svg>
 `;
 }

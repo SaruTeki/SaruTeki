@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="85" height="40" viewBox="0 0 85 40" role="img" aria-label="Steam">
   <defs>
     <linearGradient id="pill-bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#10243d"/>
-      <stop offset="1" stop-color="#08111f"/>
+      <stop offset="0" stop-color="#0c110d"/>
+      <stop offset="1" stop-color="#050807"/>
     </linearGradient>
     <linearGradient id="pill-edge" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#7fd7ff" stop-opacity="0.55"/>
-      <stop offset="1" stop-color="#2f5175" stop-opacity="0.9"/>
+      <stop offset="0" stop-color="#d2b47c" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#d2b47c" stop-opacity="0.28"/>
     </linearGradient>
   </defs>
-  <rect x="0.6" y="0.6" width="83.8" height="38.8" rx="20" fill="url(#pill-bg)" stroke="url(#pill-edge)" stroke-width="1.2"/>
-  <g transform="translate(20,20) scale(0.92)" fill="none" stroke="#a9d4f5" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="0" r="8"/><circle cx="3" cy="-3" r="2.4"/><path d="M-6 4l4 -2"/><circle cx="-4.5" cy="4.6" r="1.6"/></g>
-  <text x="35" y="24.6" font-family="Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="13" font-weight="500" fill="#eaf4ff" letter-spacing="0.2">Steam</text>
+  <rect x="0.6" y="0.6" width="83.8" height="38.8" rx="20" fill="url(#pill-bg)" stroke="url(#pill-edge)" stroke-width="1.1"/>
+  <g transform="translate(20,20) scale(0.92)" fill="none" stroke="#efddb4" stroke-opacity="0.85" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="0" r="8"/><circle cx="3" cy="-3" r="2.4"/><path d="M-6 4l4 -2"/><circle cx="-4.5" cy="4.6" r="1.6"/></g>
+  <text x="35" y="24.6" font-family="'Cormorant Garamond', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif" font-size="13" fill="#eee7d7" letter-spacing="0.2">Steam</text>
 </svg>
