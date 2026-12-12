@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  My site, <a href="https://saruteki.freebuff.site"><em>Saru — The Forgotten Kingdom</em></a>, is a quiet underground world: a map, a field journal, and a hall of music.
+  My site, <a href="https://saruteki.freebuff.site"><em>Saru — The Forgotten Kingdom</em></a>, is a quiet underground world: a map, a gallery, and a hall of music.
 </p>
 
 <p align="center">
