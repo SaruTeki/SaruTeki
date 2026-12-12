@@ -60,6 +60,32 @@ if (shown.length !== declared.length) {
   });
 }
 
+/* Chaque bouton doit aussi mener à l'adresse donnée dans profile.json. */
+const anchors = [
+  ...readme.matchAll(/<a href="([^"]+)"[^>]*>\s*<img src="assets\/pill-([a-z0-9-]+)\.svg"/g),
+].map((match) => ({ href: match[1], name: match[2] }));
+if (anchors.length !== cfg.links.length) {
+  errors.push(`README : ${anchors.length} liens de bouton pour ${cfg.links.length} liens`);
+} else {
+  cfg.links.forEach((link, index) => {
+    if (anchors[index].href !== link.url) {
+      errors.push(`README : ${link.label} mène à ${anchors[index].href}, attendu ${link.url}`);
+    }
+  });
+}
+
+/* La carte elle-même ouvre le site. */
+const cardLink = readme.match(/<a href="([^"]+)"[^>]*>\s*<img src="assets\/card\.svg"/);
+if (cfg.site) {
+  if (!cardLink) errors.push("README : la carte ne mène pas au site");
+  else if (cardLink[1] !== cfg.site) errors.push(`README : carte vers ${cardLink[1]}, attendu ${cfg.site}`);
+}
+
+/* Petits liens sous les boutons (Twitch, X…). */
+for (const link of cfg.social ?? []) {
+  if (!readme.includes(`href="${link.url}"`)) errors.push(`README : lien ${link.label} absent ou différent`);
+}
+
 for (const link of cfg.links) {
   try {
     const res = await fetch(link.url, {
@@ -79,5 +105,6 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(
-  `carte valide : ${ids.size} identifiants, ${pcts.length} langages, ${refs.length} images, ${cfg.links.length} liens`,
+  `carte valide : ${ids.size} identifiants, ${pcts.length} langages, ${refs.length} images, ` +
+    `${cfg.links.length} boutons, ${(cfg.social ?? []).length} liens sociaux`,
 );

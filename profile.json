@@ -36,6 +36,16 @@
       "icon": "github"
     }
   ],
+  "social": [
+    {
+      "label": "Twitch",
+      "url": "https://www.twitch.tv/saruteki_"
+    },
+    {
+      "label": "X",
+      "url": "https://x.com/SaruTeki_"
+    }
+  ],
   "labels": {
     "commits": "Contributions",
     "last30": "Last 30 days",

@@ -48,6 +48,7 @@ Ouvre `profile.json` :
 | `focus` | 3 centres d'intérêt |
 | `site` | adresse affichée dans la colonne de gauche |
 | `links` | boutons du bas : `label`, `url`, `icon` |
+| `social` | petits liens sous les boutons (Twitch, X) : `label`, `url` |
 | `labels` | textes des statistiques (`commits`, `last30`, `repos`, `langs`, `other`) |
 
 `icon` accepte `site`, `discord`, `youtube`, `steam`, `github`.
