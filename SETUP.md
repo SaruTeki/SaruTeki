@@ -102,7 +102,8 @@ l'exécute avant chaque publication.
 
 ## 7. Automatiser
 
-`.github/workflows/card.yml` régénère la carte à chaque `push` et deux fois par jour.
+`.github/workflows/card.yml` régénère la carte à chaque `push` et huit fois par
+jour, toutes les 3 heures (`cron: "17 */3 * * *"`).
 
 Dans le dépôt : **Settings → Actions → General → Workflow permissions**
 → **Read and write permissions** → **Save**.
@@ -122,10 +123,13 @@ Dans le dépôt : **Settings → Actions → General → Workflow permissions**
 
 - La carte est une image : sous 400 px de large, son texte devient trop petit.
   Le bloc texte du README (slogan, pile, liens) porte alors l'information.
-- Le bouton Website a été retiré : il menait au profil GitHub. Ajoute un lien
-  `{ "label": "Website", "url": "https://…", "icon": "site" }` dans `profile.json`
-  dès que ton site existe, puis relance la génération.
-
+- Un sixième lien s'ajoute dans `profile.json`
+  (`{ "label": "…", "url": "https://…", "icon": "site" }`), puis relance la
+  génération. Pense à refaire la copie réduite de Cormorant si le libellé
+  amène de nouvelles lettres.
+- GitHub retarde les passages planifiés, de quelques minutes à environ 3 heures.
+  Après leur commit, l'image reste en cache jusqu'à 5 minutes : un rechargement
+  la montre. Un `push` déclenche l'Action tout de suite.
 - Avec le `GITHUB_TOKEN` du workflow, la carte compte aussi les dépôts privés.
 - Les liens dans une image SVG ne sont pas cliquables sur GitHub : les cinq
   boutons sont des images séparées, entourées de balises `<a>` dans le README.
