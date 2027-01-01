@@ -2,6 +2,8 @@
 /**
  * Contrôles avant publication : structure du SVG, références url(#…),
  * somme des pourcentages de langages et liens du profil.
+ * Les liens externes sont signalés en avertissement : un site tiers
+ * indisponible ne doit pas bloquer la carte.
  *
  *   node scripts/check.mjs
  */
@@ -91,11 +93,12 @@ for (const link of cfg.links) {
     const res = await fetch(link.url, {
       redirect: "follow",
       headers: { "user-agent": "profile-card-check" },
+      signal: AbortSignal.timeout(10000),
     });
-    if (res.status === 404 || res.status === 410) errors.push(`${link.label} : ${res.status}`);
+    if (res.status === 404 || res.status === 410) warnings.push(`${link.label} : ${res.status}`);
     else if (res.status >= 400) warnings.push(`${link.label} : ${res.status} (blocage possible)`);
   } catch (error) {
-    errors.push(`${link.label} : ${error.message}`);
+    warnings.push(`${link.label} : ${error.message}`);
   }
 }
 

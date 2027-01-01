@@ -98,7 +98,9 @@ node scripts/check.mjs
 
 Le script contrôle la structure du SVG, les références `url(#…)`, la somme des
 pourcentages, la présence des images du README et les liens du profil. L'Action
-l'exécute avant chaque publication.
+l'exécute avant chaque publication. Les liens externes (site, Discord…) sont
+seulement signalés en avertissement : un site tiers indisponible ne bloque pas
+la publication de la carte.
 
 ## 7. Automatiser
 
@@ -130,6 +132,10 @@ Dans le dépôt : **Settings → Actions → General → Workflow permissions**
 - GitHub retarde les passages planifiés, de quelques minutes à environ 3 heures.
   Après leur commit, l'image reste en cache jusqu'à 5 minutes : un rechargement
   la montre. Un `push` déclenche l'Action tout de suite.
+- Changer l'adresse du site : `site` et le bouton Website dans `profile.json`,
+  les trois liens du `README.md`, puis régénérer la carte. Le champ Website du
+  profil GitHub (Settings → Public profile) et celui du dépôt (About) se
+  règlent à part.
 - Avec le `GITHUB_TOKEN` du workflow, la carte compte aussi les dépôts privés.
 - Les liens dans une image SVG ne sont pas cliquables sur GitHub : les cinq
   boutons sont des images séparées, entourées de balises `<a>` dans le README.
