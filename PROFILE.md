@@ -50,7 +50,7 @@ Settings → Public profile → **Social accounts** :
 Settings → Public profile → **Website** :
 
 ```
-https://saruteki.freebuff.site
+https://saru.freebuff.site
 ```
 
 C'est la même adresse que le bouton « Website » du README et que la ligne
@@ -62,7 +62,7 @@ La procédure complète est dans `SETUP.md`, section « Notes ».
 Sur la page du dépôt `SaruTeki` → **About** (roue dentée) :
 
 - **Description** : `Profil GitHub de SaruTeki : une carte SVG animée, générée par GitHub Actions.`
-- **Website** : `https://saruteki.freebuff.site`
+- **Website** : `https://saru.freebuff.site`
 - **Topics** : `profile-readme`, `github-profile`, `svg`, `github-actions`,
   `typescript`, `nodejs`
 
@@ -72,7 +72,7 @@ Ces trois champs peuvent aussi être posés avec l'API, sans passer par la page 
 TOKEN=$(printf 'protocol=https\nhost=github.com\n\n' | git credential fill | sed -n 's/^password=//p')
 curl -X PATCH -H "Authorization: Bearer $TOKEN" \
   https://api.github.com/repos/SaruTeki/SaruTeki \
-  -d '{"description":"…","homepage":"https://saruteki.freebuff.site"}'
+  -d '{"description":"…","homepage":"https://saru.freebuff.site"}'
 curl -X PUT -H "Authorization: Bearer $TOKEN" \
   https://api.github.com/repos/SaruTeki/SaruTeki/topics \
   -d '{"names":["profile-readme","github-profile","svg","github-actions","typescript","nodejs"]}'

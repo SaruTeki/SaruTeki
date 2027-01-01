@@ -3,7 +3,7 @@
  * récupération GitHub (GraphQL puis REST) et jeu de démonstration.
  *
  * La palette et les fontes reprennent celles du site
- * (saruteki.freebuff.site) : pierre noire, or pâle, ivoire.
+ * (saru.freebuff.site) : pierre noire, or pâle, ivoire.
  */
 
 export const CARD_W = 1200;
